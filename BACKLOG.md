@@ -1,10 +1,9 @@
 # Backlog — Edge of Abyss
 
-## Immediate: publish and verify v0.5
-1. Fetch chiquet/edge-of-abyss and determine the live version and current main HEAD. The prior direct write attempt failed with 403; user has since approved ChatGPT-side actions but no successful GitHub write has been verified.
-2. Compare the supplied v0.5 index.html with repository source. Preserve user changes. Review code and verify the requested HUD, industry-first tab, launch state and ring countdown, separate debrief/loot overlays, per-class losses and post-return totals, multiplier precision, higher attrition and hauler vulnerability.
-3. Test mobile portrait layout; launch, return and acknowledge both overlays; reload during expedition; v0.4 saves and offline production; fixed difficulty until refresh, and construction/progression. Confirm no JavaScript errors. Check actual values rather than assuming illustrative numbers in chat were exact.
-4. Commit to an appropriate branch and publish through configured GitHub Pages after review. Confirm URL and version; never claim deploy success solely from a commit. Avoid deleting duplicate unless it is still identical and necessary. No need to reset user saves.
+## Remaining v0.5 verification
+- Play through on a physical iPhone in Safari. Check safe areas, scrolling, touch targets, background/resume and portrait readability of the countdown and both overlays.
+- Test a long-running player save at late-game magnitudes. Automated checks use isolated v0.4 saves.
+- Keep GitHub Pages on main at the repository root. After each release compare the live HTML with the tested index.html.
 
 ## Next playtest / balancing
 - Preserve engaging v0.4 idle economy while evaluating v0.5 attrition. Goal is to make smallest effective counter-fleet preferable to sending the entire fleet; make high-risk and overpowered runs reward differently without a dominant strategy.

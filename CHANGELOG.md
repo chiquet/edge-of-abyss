@@ -14,5 +14,9 @@ Base on rocky body; timed foundation/assembly; fixed vessel prices, no repairs, 
 ## v0.4
 Eight fixed buildings, level cap 250 and individual prestige; bulk upgrades, every-25-level output milestones and every-50-level visual evolution. Cosmic background slowly rotates; removed emerging horror tendrils; construction indicators over buildings. Fixed encounter difficulty until refresh; routine/transient growth caps; concentrated elements. User confirmed economy felt much better and liked hauler vulnerability, but wanted stronger attrition. GitHub Pages deployment of v0.4 was manually uploaded. Two identical HTML files were seen in repository; index.html is canonical. Duplicate deletion attempt was rejected by GitHub with 403.
 
-## v0.5 — prepared build, not confirmed deployed
-Compact icon HUD, industry default, central Prepare/Launch/countdown control, stronger attrition with defensive elemental matchup effects, per-class casualty report and multiplier display fix. Earlier assistant reported Chromium tests of the launch/return flow and v0.4 save compatibility; native iPhone testing remains outstanding. The attempted GitHub update received HTTP 403. The accompanying index.html is the generated v0.5 build from the chat, not a fresh GitHub checkout. Verify the repository's current state before publishing or overwriting any changes.
+## v0.5 — GitHub Pages
+Verified that Pages served the uploaded index.html from 5a36a96. This build adds the compact resource bar, Industry default, round expedition control and countdown, stronger attrition with defensive matchups and hauler vulnerability, per-class losses and more precise production multipliers.
+
+The follow-up corrects the launch label for an empty selection and the accessible label during debrief. No balance or save format changes. Retained the v0.4 HTML as a compatibility fixture.
+
+Chromium touch emulation passed at 320×568 and 390×844 for tab width checks. The regression suite also covers v0.4 offline construction and ship production, an active v0.4 expedition, reload during flight and loot, both acknowledgement paths, threat refresh and sample multiplier and casualty calculations. Run `python tests/smoke.py` from the repository root with Python Playwright and Chromium installed.
