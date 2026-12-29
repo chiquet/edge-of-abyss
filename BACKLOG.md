@@ -1,5 +1,14 @@
 # Backlog — Edge of Abyss
 
+## v0.5 playtest feedback
+
+- [ ] Move the round launch control down to the middle of the status line between “Fabricator idle” and the docked vessel count.
+- [ ] Make the resource bar background slightly transparent while keeping the counters readable.
+- [ ] Allow players to cancel queued fleet production.
+- [ ] Remove Industrial Breakthrough for now. Longer term, let players spend exotic matter in a full technology tree.
+- [ ] Apply equipment by ship class. Managing hundreds of individual loadouts is impractical.
+- [ ] Investigate transient difficulty scaling. The screenshot shows 128 vessels with 1.74K power against ~56 threat (about 31×). Check current fleet power when generating each new transient expedition. Keep its difficulty fixed once it appears.
+
 ## Remaining v0.5 verification
 - Play through on a physical iPhone in Safari. Check safe areas, scrolling, touch targets, background/resume and portrait readability of the countdown and both overlays.
 - Test a long-running player save at late-game magnitudes. Automated checks use isolated v0.4 saves.
@@ -8,7 +17,7 @@
 ## Next playtest / balancing
 - Preserve engaging v0.4 idle economy while evaluating v0.5 attrition. Goal is to make smallest effective counter-fleet preferable to sending the entire fleet; make high-risk and overpowered runs reward differently without a dominant strategy.
 - Verify raw multiplier values, clear resource icons and mobile screen-space improvements. Watch production bottleneck and refresh-based threat growth.
-- User has not yet given v0.5 playtest feedback. Do not invent new requested features or change good visuals without reason.
+- Do not invent new requested features or change good visuals without reason.
 
 ## Later agreed directions (not all scheduled)
 - Escalating civilian-to-military ship classes and equipment, rare randomized loot, permanent technology unlocks.
