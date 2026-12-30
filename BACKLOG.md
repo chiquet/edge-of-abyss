@@ -7,6 +7,7 @@
 - [ ] Decide how to recognise legacy fleet investment before a public release.
 
 ## Expedition trial
+- [ ] Start with radiation alone, then introduce gravity, then occult phenomena. The first encounter with each new hazard should overwhelm existing defences and cause heavy losses or a catastrophic expedition. Introduce the corresponding specialist ship class in the aftermath.
 - [ ] Consider crew and power as future resources. Keep crew narrative only during the trial.
 - [ ] Tune repair costs, lane requirements and high-exposure equipment loss.
 - [x] Map lane thresholds to factories 3, 6, 8 and multiple prestiges.
