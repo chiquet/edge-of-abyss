@@ -2,6 +2,10 @@
 
 This is a retrospective summary from the conversation, not an independently audited release log.
 
+## Unreleased · expedition simulator
+- Added a standalone portrait text trial with automatic combat, route selection, scanning, extraction and permanent equipment loss.
+- Linked party progression to a simplified mine and exotic research. Kept the live build and its saves unchanged.
+
 ## v0.62 — station upgrade feedback
 - Direct upgrade particles to the purchased building and flash it on impact.
 - Synchronise the building bar and pulse with a longer hold that accelerates at the finish.

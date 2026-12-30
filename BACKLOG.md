@@ -1,5 +1,10 @@
 # Backlog — Edge of Abyss
 
+## Expedition trial
+- [ ] Playtest the cost of losing a favourite module, empty loadouts, repair costs and the temptation to continue past a guardian.
+- [ ] Compare early and late party balance against the full eight-factory economy. Review route variety, equipment affixes, combat timing and idle farming before integration.
+- [ ] Revisit the cute building silhouettes and lighting for a more industrial station.
+
 ## Station visuals
 - [ ] Give prestige a more dramatic visual payoff in a later release. Keep the current ring for now.
 

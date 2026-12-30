@@ -2,6 +2,14 @@
 
 This document distills the project discussion through prototype v0.5 (December 29, 2026). It is a handoff, not a verbatim transcript. User-approved design direction takes precedence over provisional prototype parameters and assistant suggestions.
 
+## Expedition trial · tools/expedition.html
+
+This standalone text trial has its own browser save. The live fleet game stays unchanged. Test a roster of five ships with one initial gate berth. Choose one of two routes, scan the hidden defence, resolve combat automatically, then extract or continue. Defeat a guardian every third encounter and return to chart the next depth. Continuing past a guardian puts that progress at risk.
+
+The trial removes one random fitted item permanently on disable, including rare gear. Storage is safe. A disabled ship contributes no cargo space. Jettison excess cargo before continuing or extracting. A wipe loses the whole hold. Repair hulls with resources. Weapons set attack, plating sets defence, engines reduce incoming damage and utility racks add space. Epic and legendary bonuses apply once per ship per encounter and once per ship per expedition, respectively.
+
+For fast iteration the simulator resolves combat immediately and uses one mine with the embedded levelCurve. Prices reference ten mining levels per depth. Research consumes recovered exotic matter. Threat is fixed per depth and rises 24% each step. All values are provisional. Run python tests/expedition.py from the repository root.
+
 ## v0.62 — station feedback
 
 Each factory has a distinct roof silhouette and accent colour matching its Industry card. A 940 ms hold drives both the button fill and the bar above the target, with initial movement, resistance and a fast finish. Pulse the building during the hold. Cancel both indicators on early release without spending resources. After a successful purchase, send sparks from the control to the building and flash it on arrival. Reduced motion retains progress and text feedback without flight, pulsing or flash.
