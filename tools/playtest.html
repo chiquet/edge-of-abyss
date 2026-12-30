@@ -6,13 +6,20 @@
 <h1 id=balance></h1><div><aside id=flow></aside><aside id=power></aside></div>
 <div style="margin-top:10px"><select id=speed aria-label="Clock speed"><option value="0">Pause</option><option value="1">1×</option><option value="10" selected>10×</option><option value="60">60×</option><option value="168">168×</option></select><button onclick="skip(600)">+10 min</button><button onclick="skip(3600)">+1 h</button><button onclick="skip(28800)">+8 h</button></div></header>
 <p>Factories 2–8 start with 90% off the level 2 upgrade. The discount shrinks every level and ends at level 25. Output doubles at 10, 25, 50, 100 and 250. Prices include any power station expansion. Time skips credit income immediately.</p>
-<main></main>
+<p><a id="back" href="pacing.html">← Compare pacing</a></p><main></main>
 <details><summary>Test settings &amp; assumptions</summary><p>All income goes to industry. Orders finish instantly. Power grows automatically in blocks of 25. Prestige unlocks at level 250 after opening factory eight. Offline income caps at eight simulated hours per absence. Pause before leaving to freeze the test.</p>
 <p id=storage>Saved locally in this browser.</p><p><a href="economy.html">Open automatic simulator</a> · Set fleet budget to 0% to compare.</p>
 <button onclick="if(confirm('Restart only the economy test?')){state=fresh();build();tick()}">Restart test</button></details>
 <script>
-const key='abyss.manual.industry.2',fresh=()=>({level:[1,0,0,0,0,0,0,0],cash:0,time:0,speed:10,last:Date.now()});
+const params=new URLSearchParams(location.search);
+const mode=['flat','ramp'].includes(params.get('mode'))?params.get('mode'):'base';
+const tier=[1,1.5,2,2.5,3,3.5,4].includes(+params.get('tier'))?+params.get('tier'):4;
+const key=mode==='base'?'abyss.manual.industry.2':'abyss.pacing.'+mode+'.'+tier,fresh=()=>({level:[1,0,0,0,0,0,0,0],cash:0,time:0,speed:10,last:Date.now()});
 let state=fresh();
+if(mode!=='base'){
+ document.querySelector('header+ p').textContent='Trial · '+tier+'× per tier · '+(mode==='ramp'?'Early upgrades only':'Full first cycle')+' · Separate test save. Full reinvestment, no fleet spending.';
+ document.getElementById('back').href='pacing.html?mode='+mode+'&tier='+tier;
+}
 
 const names=['Mining facility','Processing plant','Automated foundry','Deep core extractor','Molecular fabricator','Matter synthesizer','Quantum forge','Singularity harvester'];
 const $=id=>document.getElementById(id),fmt=x=>{
@@ -44,7 +51,11 @@ let level,load,capacity,rate;
     for(let k=n;k<n+count;k++){
       const normal=growth**(k%250);
       const discount=i>0 && k>=1 && k<24 ? .90*(24-k)/23 : 0;
-      factoryCost+=unit*(k===0?15:1)*normal*(1-discount);
+      const standard=unit*(k===0?15:1)*normal*(1-discount);
+      // Only adjust the first cycle. The ramp switches back to standard prices at 25.
+      const weight=mode==='ramp'?Math.max(0,(24-k)/23):1;
+      const adjusted=mode==='flat'||(mode==='ramp'&&k>0);
+      factoryCost+=standard*(adjusted && !p ? (tier/step)**(i*weight) : 1);
     }
     const cost=factoryCost+powerCost;
     return {i,count,gain,watts,plants,cost,score:cost/gain};
@@ -54,7 +65,7 @@ try{
  const saved=localStorage.getItem(key);
  if(saved)state=JSON.parse(saved);
  else {
-   const old=JSON.parse(localStorage.getItem('abyss.manual.industry.1'));
+   const old=mode==='base' && JSON.parse(localStorage.getItem('abyss.manual.industry.1'));
    if(old){
      const oldRate=old.level.reduce((sum,n,i)=>{
        if(!n)return sum;

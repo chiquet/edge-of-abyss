@@ -71,3 +71,8 @@ Factories 2–8 retain their initial build price. The discount on standard upgra
 The new factory should lift total income immediately. It should usually provide most production while older milestones can still win on marginal payback. The experimental curve gives each factory 15 production units on construction and one per subsequent level. A unit produces 50 times as much as in the previous tier. Its starting cost per unit of output rises fourfold. Double that factory's output at levels 10, 25, 50, 100 and 250. The existing introductory discount still ends at 25. Prestige keeps completed cycles and starts a new set of milestones.
 
 The five-visit, 20% reserve simulation gives the Harvester 56% of income on purchase, 80% at level 10 and 93% at 25. Near level 50 its share can exceed 97%. The manual preview converts old cash to equivalent seconds of income and retains the original test save separately.
+
+## Pacing experiments
+Open tools/pacing.html to compare v0.6 against a lower cost per output unit across tiers. The early-level trial changes the tier factor at level 2 and interpolates back to the standard factor geometrically by level 25. The full-cycle trial changes builds and upgrades through 250. Both leave prestige pricing and output unchanged. Trials have separate browser saves.
+
+A useful purchase raises total production by at least the selected percentage. Measure the fraction of scheduled active time during which no such order is affordable separately from visits where none was bought. Neither measure directly predicts whether a person will stay engaged. The first visit lasts 30 minutes and subsequent visits last 10 minutes. The buyer delay approximates interaction time. The manual trial reinvests all production and supports time skips.

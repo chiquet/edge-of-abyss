@@ -38,3 +38,6 @@ The discount declines each level from 90% at level 2 to zero at level 25. With 1
 
 ### Factory unlock and milestone playtest
 Replaced regular 25-level bonuses with milestones at 10, 25, 50, 100 and 250. Increased starting production and tier separation. Added simulated income share at unlock and updated manual milestone buttons, large number formatting and test save conversion. The five-visit model reaches factory eight at seven days with 20% reserved, or five days 16 hours with no reserve. First prestige with 20% reserved occurs after 11 days 16 hours.
+
+## Experimental pacing comparison
+Added tools/pacing.html and isolated manual trial prices. Five visits per day, a 20% reserve, a 1% minimum gain and the payback buyer produce 14 quiet visits out of 35 on both v0.6 and the 2× early upgrade trial. Applying 2× throughout the first cycle brings factory eight forward to about 12 hours. No changes to the game.
