@@ -5,7 +5,7 @@
 <header><div><small>EDGE OF ABYSS / INDUSTRY</small><aside id=clock></aside></div>
 <h1 id=balance></h1><div><aside id=flow></aside><aside id=power></aside></div>
 <div style="margin-top:10px"><select id=speed aria-label="Clock speed"><option value="0">Pause</option><option value="1">1×</option><option value="10" selected>10×</option><option value="60">60×</option><option value="168">168×</option></select><button onclick="skip(600)">+10 min</button><button onclick="skip(3600)">+1 h</button><button onclick="skip(28800)">+8 h</button></div></header>
-<p>Factories 2–8 get discounted upgrades through level 25. The discount fades by level 50. Each 25th level doubles that factory’s output. Prices include any power station expansion. Time skips credit income immediately.</p>
+<p>Factories 2–8 start with 90% off the level 2 upgrade. The discount shrinks every level and ends at level 25. Each 25th level doubles that factory’s output. Prices include any power station expansion. Time skips credit income immediately.</p>
 <main></main>
 <details><summary>Test settings &amp; assumptions</summary><p>All income goes to industry. Orders finish instantly. Power grows automatically in blocks of 25. Prestige unlocks at level 250 after opening factory eight. Offline income caps at eight simulated hours per absence. Pause before leaving to freeze the test.</p>
 <p id=storage>Saved locally in this browser.</p><p><a href="economy.html">Open automatic simulator</a> · Set fleet budget to 0% to compare.</p>
@@ -32,14 +32,12 @@ let level,load,capacity,rate;
     const watts=count*(i+1), plants=Math.max(0,Math.ceil((load+watts-capacity)/25));
     const powerCost=40*1.08**(capacity/25-1)*(1.08**plants-1)/.08;
     // First build keeps its price. Discount early upgrades and taper back to
-    // standard pricing by level 50. Sum per level so bulk and single costs agree.
+    // standard pricing by level 25. Sum per level so bulk and single costs agree.
     let factoryCost=0;
     for(let k=n;k<n+count;k++){
       const normal=growth**(k%250);
-      if(!i || k===0 || k>=49){factoryCost+=unit*normal;continue}
-      const intro=.7*1.01**(k-1);
-      const blend=Math.max(0,(k-24)/25);
-      factoryCost+=unit*(intro*(1-blend)+normal*blend);
+      const discount=i>0 && k>=1 && k<24 ? .90*(24-k)/23 : 0;
+      factoryCost+=unit*normal*(1-discount);
     }
     const cost=factoryCost+powerCost;
     return {i,count,gain,watts,plants,cost,score:cost/gain};
@@ -56,9 +54,9 @@ function build(){
  const card=document.createElement('section');main.append(card);
  card.innerHTML='<div><strong>'+names[i]+'</strong><b>'+(n?(p?'P'+p+' · ':'')+'Lv '+l:'New')+'</b></div><progress max=25 value="'+(l%25|| (l?25:0))+'"></progress><p>'+fmt(output(i,n))+'/s · '+(100*output(i,n)/rate).toFixed(1)+'% of income</p>';
  if(l===250&&!level[7]){card.innerHTML+='<p>Prestige awaits factory eight.</p>';continue}
- if(i && n>0 && n<49){
+ if(i && n>0 && n<24){
    const tag=document.createElement('aside');
-   tag.textContent=n<25?'Intro pricing · through Lv 25':'Discount fading · ends at Lv 50';
+   tag.textContent=Math.round(90*(24-n)/23)+'% off next level · ends at Lv 25';
    card.append(tag);
  }
  const row=document.createElement('div');card.append(row);

@@ -32,4 +32,4 @@
 - Compare modeled fleet spending against actual fixed-price replacement orders, shipyard throughput, construction delays and exotic matter availability.
 - Test acceleration with human input timings. A uniform 60× projection compresses the first two purchases of new factories into 12 seconds.
 - Check later prestige cycles and the impact of the eight-hour offline cap before selecting parameters. Plan save migration before replacing existing facilities.
-- Playtest the first 25 levels of factories 2–8 and the transition back to standard prices by level 50. Check whether older milestones become appealing again.
+- Playtest overlapping introductory discounts on factories 2–8 as prices return to standard by level 25. Check whether older milestones become appealing again.

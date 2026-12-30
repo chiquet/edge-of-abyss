@@ -30,7 +30,7 @@ i{display:block;height:7px;border-radius:3px;background:#70d3db}summary{cursor:p
 <details open><summary>How to read this simulation</summary>
 <p>Times are elapsed from a fresh start. Day snapshots follow the last visit of that day. Visits are spread over 16 waking hours. The first lasts 30 minutes, later visits 10 minutes. Each absence earns up to eight hours of income. The test clock divides all times, including visits and absences, by the selected speed. It is a projection for comparing runs, not an in-game setting.</p>
 <p>The buyer compares payback for one level and the next 25-level milestone, then buys toward the best option. Purchases take effect immediately with a short delay before the next order. Power is expanded in blocks of 25 as needed. Fleet spending is a fixed fraction of gross production. Battles, exotic matter gates, real ship orders and construction queues are outside this first model.</p>
-<p>Each factory adds output linearly, doubling its own production every 25 levels. Tier base output grows fivefold and the price per unit of base output grows 4.6× per tier. Standard prices grow by 6.5% per level. For factories 2–8, level 2 costs 70% of the build price before power. Prices grow 1% per level through 25, then blend back to standard by 50. After factory eight opens, each level-250 factory can begin its next cycle while retaining previous output. Prestige prices and output are experimental.</p></details>
+<p>Each factory adds output linearly, doubling its own production every 25 levels. Tier base output grows fivefold and the price per unit of base output grows 4.6× per tier. Standard prices grow by 6.5% per level. For factories 2–8, the discount falls linearly from 90% at level 2 to zero at level 25. Build prices and power costs are unchanged. After factory eight opens, each level-250 factory can begin its next cycle while retaining previous output. Prestige prices and output are experimental.</p></details>
 <script>
 function simulate({hours=4,drain=.2,days=30,growth=1.065,step=4.6,scale=5,prestige=true}={}){
   const level=Array(8).fill(0), opened=[0], events=[], snapshots=[];
@@ -50,14 +50,12 @@ function simulate({hours=4,drain=.2,days=30,growth=1.065,step=4.6,scale=5,presti
     const watts=count*(i+1), plants=Math.max(0,Math.ceil((load+watts-capacity)/25));
     const powerCost=40*1.08**(capacity/25-1)*(1.08**plants-1)/.08;
     // First build keeps its price. Discount early upgrades and taper back to
-    // standard pricing by level 50. Sum per level so bulk and single costs agree.
+    // standard pricing by level 25. Sum per level so bulk and single costs agree.
     let factoryCost=0;
     for(let k=n;k<n+count;k++){
       const normal=growth**(k%250);
-      if(!i || k===0 || k>=49){factoryCost+=unit*normal;continue}
-      const intro=.7*1.01**(k-1);
-      const blend=Math.max(0,(k-24)/25);
-      factoryCost+=unit*(intro*(1-blend)+normal*blend);
+      const discount=i>0 && k>=1 && k<24 ? .90*(24-k)/23 : 0;
+      factoryCost+=unit*normal*(1-discount);
     }
     const cost=factoryCost+powerCost;
     return {i,count,gain,watts,plants,cost,score:cost/gain};

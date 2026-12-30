@@ -26,3 +26,6 @@ Added a standalone 90-day industrial simulator with adjustable visits, fleet bud
 
 ### Economy preview update
 Added the manual industry test in tools/playtest.html and applied introductory pricing to both tools. The five-visit simulation reaches factory eight in about 7 days with 20% spending reserved and 5 days 12 hours with all income reinvested. These figures supersede the earlier timing estimates. The manual test reinvests all income and uses instant orders.
+
+### Faster introductory discount fade
+The discount declines each level from 90% at level 2 to zero at level 25. With 1,551 of 1,575 power used, the next Quantum Forge upgrade at level 2 pays back in 4h 9m versus 8h 25m for the level 14 Matter Synthesizer. Five simulated visits per day reach factory eight in 7 days with 20% reserved or 5 days 16 hours with full reinvestment. The earlier estimate with full reinvestment is superseded.
