@@ -2,6 +2,10 @@
 
 This document distills the project discussion through prototype v0.5 (December 29, 2026). It is a handoff, not a verbatim transcript. User-approved design direction takes precedence over provisional prototype parameters and assistant suggestions.
 
+## v0.62 — station feedback
+
+Each factory has a distinct roof silhouette and accent colour matching its Industry card. A 940 ms hold drives both the button fill and the bar above the target, with initial movement, resistance and a fast finish. Pulse the building during the hold. Cancel both indicators on early release without spending resources. After a successful purchase, send sparks from the control to the building and flash it on arrival. Reduced motion retains progress and text feedback without flight, pulsing or flash.
+
 ## v0.61 — current industry rules
 
 The game uses the 1,000-level variant of the extended level trial below. Keep the embedded levelCurve function in index.html identical to tools/levels.js. Factory levels add 2% to that factory's production, compounded. Production doubles again at 10, 25, 50, 100, 250, 500, 750 and 1,000. Reaching level 1,000 with all factories open enables prestige. The next cycle starts at 1.75× the prior cycle's final output.
@@ -11,7 +15,7 @@ Factories two through eight become available when the preceding factory reaches 
 Hold for the next milestone, build or prestige. Tap smaller batches when available. If a level contributes less than 1% of total output, the panel offers +5, +10 and +25 purchases that fall short of the next milestone. Orange shows affordability. The panel shows time to affordability without calculating payback for the player.
 
 ### Migration and verification
-On the same origin v0.61 reads its own save, then v0.6, then the original v0.4/v0.5 key. Older keys stay intact. Retain local levels, prestige counts and already open factories. Convert resources in proportion to the production rate to keep equivalent earning time. The simulator has its own saves and does not migrate to the game. The two-minute pacing objective is a simulation benchmark, not a timer or a guarantee. At extreme magnitudes the game stops offering purchases before offline income could overflow numeric storage.
+On the same origin v0.61 and v0.62 read the shared v0.61 save, then v0.6, then the original v0.4/v0.5 key. Older keys stay intact. Retain local levels, prestige counts and already open factories. Convert resources in proportion to the production rate to keep equivalent earning time. The simulator has its own saves and does not migrate to the game. The two-minute pacing objective is a simulation benchmark, not a timer or a guarantee. At extreme magnitudes the game stops offering purchases before offline income could overflow numeric storage.
 
 ## Prototype 06 — historical rules
 

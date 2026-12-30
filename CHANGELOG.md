@@ -2,6 +2,12 @@
 
 This is a retrospective summary from the conversation, not an independently audited release log.
 
+## v0.62 — station upgrade feedback
+- Direct upgrade particles to the purchased building and flash it on impact.
+- Synchronise the building bar and pulse with a longer hold that accelerates at the finish.
+- Differentiate the eight factory silhouettes and match their lights to the Industry cards.
+- Preserve the v0.61 economy, save format and prestige ring.
+
 ## v0.61 — extended industry progression
 - Adopted the 1,000-level trial with eight doubling milestones, revised factory unlocks, bulk purchases and 1.75× prestige.
 - Removed station power costs and payback text. Centered the launch control and highlighted affordable purchases in orange.

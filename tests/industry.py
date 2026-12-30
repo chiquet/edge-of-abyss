@@ -1,10 +1,11 @@
-"""Offline v0.61 controls, model parity and migration. Run from repository root."""
+"""Offline v0.62 controls, model parity and migration. Run from repository root."""
 import subprocess
 from pathlib import Path
 from shutil import which
 from playwright.sync_api import sync_playwright
 
 legacy = subprocess.check_output(['git','show','654b814:index.html'])
+v61 = subprocess.check_output(['git','show','aa15484:index.html'])
 previous = subprocess.check_output(['git','show','91e7fe7:index.html'])
 assert Path('tools/levels.js').read_text() in Path('index.html').read_text()
 with sync_playwright() as pw:
@@ -14,7 +15,7 @@ with sync_playwright() as pw:
     page.on('pageerror', lambda e: errors.append(str(e)))
     def serve(route):
         path = route.request.url.split('/',3)[-1].split('?')[0]
-        route.fulfill(body=legacy if path=='old' else previous if path=='previous' else Path(path).read_bytes(),
+        route.fulfill(body=v61 if path=='v61' else legacy if path=='old' else previous if path=='previous' else Path(path).read_bytes(),
                       content_type='application/javascript' if path.endswith('.js') else 'text/html')
     page.route('https://industry.test/**',serve)
     js = page.evaluate
@@ -30,21 +31,38 @@ with sync_playwright() as pw:
     btn=page.locator('#plant0 .charge')
     btn.hover()
     page.mouse.down()
-    page.wait_for_timeout(140)
+    page.wait_for_function("hold?.i===0 && parseFloat(hold.b.style.getPropertyValue('--progress'))>0",timeout=900)
+    assert js("chargeProgress(.46)>.55 && chargeProgress(.76)<.67 && chargeProgress(1)===1")
     page.mouse.up()
     assert js('S.levels[0]===1 && !hold')
+    assert js("!document.querySelector('.charging') && !impacts.length")
     touch=page.context.new_cdp_session(page)
     box=btn.bounding_box()
     point={'x':box['x']+20,'y':box['y']+20}
     for action in ['touchCancel','touchEnd']:
         touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[point]})
-        page.wait_for_timeout(100 if action=='touchCancel' else 950)
+        page.wait_for_timeout(100 if action=='touchCancel' else 1150)
         touch.send('Input.dispatchTouchEvent',{'type':action,'touchPoints':[]})
         assert js('S.levels[0]')==(1 if action=='touchCancel' else 10)
     assert js("!gated(1) && document.querySelector('#plant1 .charge')!==null")
+    # Inspect the single-level flight synchronously before animations finish.
+    assert js("""()=>{
+        document.querySelector('#plant0 .single').click();
+        const spark=document.querySelector('.spark:last-child'),site=stationSite(0);
+        const end=spark.getAnimations()[0].effect.getKeyframes().at(-1);
+        const matrix=new DOMMatrix(end.transform),box=canvas.getBoundingClientRect();
+        return impacts.at(-1).i===0 && !impacts.at(-1).big &&
+          Math.abs(parseFloat(spark.style.left)+matrix.e-box.left-site.x)<1 &&
+          Math.abs(parseFloat(spark.style.top)+matrix.f-box.top-site.y+7)<1;
+    }""")
+    page.wait_for_function("!document.querySelector('.spark') && !impacts.length")
+    page.emulate_media(reduced_motion='reduce')
+    page.tap('#plant0 .single')
+    assert js("S.levels[0]===12 && !document.querySelector('.spark') && !impacts.length")
+    page.emulate_media(reduced_motion='no-preference')
     page.tap('#sound')
     page.reload()
-    assert js('S.levels[0]===10 && S.mute')
+    assert js('S.levels[0]===12 && S.mute')
     for width,height in [(320,568),(390,844)]:
         page.set_viewport_size(dict(width=width,height=height))
         js("S.levels=[250,227,180,131,85,50,13,9];render()")
@@ -55,7 +73,7 @@ with sync_playwright() as pw:
     js('S.levels[0]=1000;S.res=1e60;render()')
     page.locator('#plant0 .charge').focus()
     page.keyboard.down('Space')
-    page.wait_for_timeout(820)
+    page.wait_for_timeout(1150)
     page.keyboard.up('Space')
     assert js('S.levels[0]===1001')
     levels=[250,227,180,131,85,50,13,9]
@@ -75,6 +93,11 @@ with sync_playwright() as pw:
     assert js('S.res/income()>=600 && S.res/income()<670 && S.op.ships[0].xp===8')
     page.reload()
     assert js("S.levels[0]===1001 && JSON.parse(localStorage.getItem('edgeOfAbyss_proto_06_v2')).levels[0]===251")
+    page.goto('https://industry.test/v61')
+    js('S.levels=[3250,2900,2180,1131,1085,1050,1013,1009];S.res=income()*60;save()')
+    before=js('[S.levels,income(),quote(7,1)]')
+    page.goto(url)
+    assert js('[S.levels,income(),quote(7,1)]')==before
     assert not errors,errors
     print('Industry PASS')
     browser.close()
