@@ -43,11 +43,20 @@ with sync_playwright() as pw:
     js('launch();ship(0).hp=1;s.run.cargo=[{mass:2,res:1},{mass:2,res:1}];cross(0);draw()')
     assert js('capacity()===5 && used()>5 && s.lost===1 && ship(0).kit.filter(Boolean).length===1')
     assert page.get_by_text('Extract now').is_disabled()
+    transmission=js('s.run.journal.at(-1)')
+    assert 'Wisp / Capt. Okafor' in transmission and 'Kestrel' in transmission
     page.reload()
+    assert js('s.run.journal.at(-1)')==transmission
     assert js('ship(0).kit.filter(Boolean).length===1 && s.run.losses.length===1')
     js('s.run.cargo=[];ship(1).hp=1;cross(0);draw()')
     page.reload()
     assert js('s.wipes===1 && s.lost===2 && !s.run && s.store.length===4')
+    assert js('s.log[0].report[0].includes("FINAL TRANSMISSION")')
+    js('s=fresh();ship(0).hp=1;ship(0).kit[0]=gear(0,4,1);launch();cross(0)')
+    assert js('s.run.journal[0].includes("lifeline") && ship(0).hp===25')
+    assert js('''()=>{const lines=Array.from({length:12},()=>line('test',['a','b','c']))
+        return lines.every((x,i)=>x!==lines[i-1]) &&
+               [0,3,6,9].every(i=>new Set(lines.slice(i,i+3)).size===3)}''')
     js('s=fresh();ship(0).rank=15;launch();cross(0);s.run.cargo=[];cross(0);s.run.cargo=[];cross(0);draw()')
     assert js('s.front===1 && s.run.d===2')
     js('s.run.cargo=[];finish(true);draw()')
@@ -74,6 +83,7 @@ with sync_playwright() as pw:
     page.once('dialog',lambda dialog:dialog.accept())
     tap('Follow drift')
     assert js('!s.run && s.lost===3 && s.wipes===1 && s.log[0].exposure===100')
+    assert "FINAL TRANSMISSION" in js("s.log[0].report[0]") and "—”" in js("s.log[0].report[0]")
     page.goto('https://lab.test/')
     assert js('s.front===2 && !s.wipes')
     assert not errors,errors

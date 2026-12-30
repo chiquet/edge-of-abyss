@@ -189,11 +189,91 @@ function damage(i,o,secondary){
  const load=(o.rich?44:29)*scale*stress*[1,1.12,1.32][r.step]
  return load*(.72/(1+protection(i,o.t)/100)+.28/(1+protection(i,secondary)/100))
 }
-function entry(o){
- const r=s.run,scene=phenomena[o.t][o.variant]
- const intensity=Math.max(Math.floor((r.exposure+strain(o))/25),Math.floor(region(r.d)/2))
- const voice=r.d<6&&intensity===0?['The dosimeter agrees with the forecast. We have logged the sample and sealed the bay.','The engineers checked the keel for stress fractures. The crew are clear to leave their restraints.'][o.t]:intensity>=2?darkReports[o.t][intensity>=3||r.d>=36?1:0]:scene[2]
- return 'D'+r.d+' · '+scene[0]+' · Capt. '+captains[alive()[0]]+'<blockquote>“'+voice+'”</blockquote>'
+// Save the remaining line indices across trips. A reload keeps the recorded transmission.
+function line(group,choices){
+ const memory=(s.radio??={})
+ const bag=(memory[group]??={left:[]})
+ if(!bag.left.length)bag.left=choices.map((_,i)=>i)
+ const available=bag.left.filter(i=>i!==bag.last)
+ const index=available.length?available[rand(available.length)]:bag.left[0]
+ bag.left.splice(bag.left.indexOf(index),1)
+ bag.last=index
+ return choices[index]
+}
+const distress=[
+ ['The shielding is burning through!','The badges went black inside our suits.','I can see the bones in my hands through my gloves.'],
+ ['The frames are folding in!','The deck is coming up to meet the ceiling.','The bulkheads are buckling one after another.'],
+ ['Something is answering the muster in our voices.','The prayer is coming back a word ahead of us.','There are hands on the outside of the glass.']
+]
+function entry(o,events){
+ const r=s.run,scene=phenomena[o.t][o.variant],survivors=alive()
+ const disabled=events.filter(e=>!ship(e.i).hp)
+ const rescue=events.find(e=>e.saved)
+ const broken=events.find(e=>e.broken)
+ const worst=events.reduce((a,b)=>ship(a.i).hp<=ship(b.i).hp?a:b)
+ let speaker=survivors[0]??events[0].i,voice
+ if(!survivors.length){
+  const last=r.exposure===100?'blackout':'wreck'
+  const opening=last==='blackout'?line(last,[
+   'Gate, cut the link! Something is following the signal back!',
+   'We can hear your control room through the hull. Shut the gate!',
+   'Our distress call just came back. It’s dated tomorrow. Please, close the gate!'
+  ]):line('distress'+o.t,distress[o.t])
+  voice=opening+' '+line('final',[
+   'Mayday, mayday! We still have people below. Give us ten more sec—',
+   'Can anyone hear me? Please. Tell my daughter I tried to get us—',
+   'All hands to the chapel! Seal it from the inside. I’ll hold the—',
+   'I need a bearing home. Any bearing. God, please, just one—'
+  ])
+ }else if(disabled.length){
+  const lost=disabled.map(e=>nameOf(e.i)).join(', ')
+  voice=line('silent',[
+   lost+' — come in. Flash a running light if you can hear us. Anything.',
+   'We’ve lost contact with '+lost+'. Keep the channel open. I can still hear tapping.',
+   'I have the last position of '+lost+'. Somebody help me get a line across.'
+  ])
+ }else if(rescue){
+  speaker=rescue.i
+  voice=line('saved',[
+   'The lifeline fired while I was reading the last rites. We have pressure again.',
+   'We had time for one breath. Then the lifeline caught us. I’m still counting heads.',
+   'Cancel our farewell packet. The lifeline held. There won’t be a second one.'
+  ])
+ }else if(ship(worst.i).hp<=25||worst.damage>=40){
+  speaker=worst.i
+  voice=line('distress'+o.t,distress[o.t])+' '+line('critical',[
+   'We’re still here. Keep the gate on us.',
+   'Send the repair watch forward. Take my suit if you have to.',
+   'We’ve sealed off the lower deck. I need a way home.'
+  ])
+ }else if(broken){
+  speaker=broken.i
+  voice=line('broken',[
+   'We heard it crack over the intercom. The mounting is empty now.',
+   'I sent two engineers to check the failure. They came back carrying the bolts.',
+   'We tried to salvage the assembly. It came apart in our hands.'
+  ])
+ }else if(r.exposure>=50||r.d>=36){
+  voice=line('deep'+o.t,[...darkReports[o.t],[
+   'We asked the light to spare the sleeping watch. It passed over their bunks.',
+   'We sang the ballast hymn. With each verse the ship rose a little higher.',
+   'We left a place at supper for the voice in the wall. By morning the plate was clean.'
+  ][o.t]])
+ }else if(r.d<6&&r.exposure<25){
+  voice=line('routine'+o.t,[
+   ['The dosimeter agrees with the forecast. We sealed the sample bay.','The watch rotated on schedule. We’re checking the outer plates for hot spots.','The crew are logging the dose by hand while we recalibrate the counters.'],
+   ['We checked the keel for stress fractures. The crew are clear to leave their restraints.','The strain gauges have settled. We’re taking a second set of readings.','The tether held. I’ve sent the deck crew to inspect the winch.']
+  ][o.t])
+ }else{
+  const observation=line('watch'+o.t,[
+   ['The night watch can still see the light with their eyes closed.','The dosimeter ticks faster near the infirmary.'],
+   ['The pendulum in the mess swings towards the bow.','A dropped spanner took eleven seconds to reach the deck.'],
+   ['The chaplain has asked us to stop replaying the recording.','We’ve started taking the watches in pairs.']
+  ][o.t])
+  voice=scene[2]+' '+observation
+ }
+ return 'D'+r.d+' · '+scene[0]+' · '+nameOf(speaker)+' / Capt. '+captains[speaker]+
+  (survivors.length?'':' · FINAL TRANSMISSION')+'<blockquote>“'+voice+'”</blockquote>'
 }
 function drop(o){
  const r=s.run,roll=Math.random()+.09*o.rich+.055*r.step
@@ -207,15 +287,14 @@ function cross(j){
  if(used()>capacity())return
  const catastrophe=r.exposure+strain(o)>=100
  if(catastrophe&&!confirm('Exposure will reach 100%. All ships will be disabled and cargo lost. Continue?'))return
- const note=entry(o)
- r.journal.push(note)
- r.report=[note,types[o.t]+' / '+types[o.hidden]]
+ const events=[]
+ r.report=[types[o.t]+' / '+types[o.hidden]]
  // Every vessel faces the same event with its own protection.
  const hits=alive().map(i=>[i,Math.ceil(damage(i,o,o.hidden)*(.72+Math.random()*.56))])
  r.exposure=Math.min(100,r.exposure+strain(o))
  if(catastrophe)r.report.push('Carrier signal lost. No ship answered the recall.')
  for(const [i,hit] of hits){
-  const h=ship(i)
+  const h=ship(i),before=h.hp,losses=s.lost,saves=r.spent.length
   h.hp=catastrophe?0:Math.max(0,h.hp-hit)
   if(!catastrophe)r.report.push(nameOf(i)+' −'+hit+' hull')
   if(!h.hp&&!catastrophe&&h.kit.some(g=>g?.tier===4)&&!r.spent.includes(i)){
@@ -227,7 +306,11 @@ function cross(j){
    if(h.kit.some(g=>g?.tier===3)){h.hp=Math.min(100,h.hp+6);r.report.push('Emergency repairs +6')}
    if(r.exposure>=75&&rand(5)===0)loseGear(i)
   }
+  events.push({i,damage:before-h.hp,saved:r.spent.length>saves,broken:s.lost>losses})
  }
+ const note=entry(o,events)
+ r.journal.push(note)
+ r.report.unshift(note)
  if(!alive().length)return finish(false)
  drop(o)
  if(++r.step===3){
