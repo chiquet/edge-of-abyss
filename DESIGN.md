@@ -55,3 +55,8 @@ In the five-visit scenario with 20% of production reserved for fleets, factories
 
 ### Introductory factory pricing (playtest)
 Factories 2–8 retain their initial build price. The discount on standard upgrade prices declines linearly from 90% at level 2 to zero at level 25. Power expansion always costs full price. Only the first cycle receives this discount. Older factories keep their milestones and output. The first upgrades should favor the new factory, then let older factories compete as the discount fades.
+
+### Factory unlocks and milestones
+The new factory should lift total income immediately. It should usually provide most production while older milestones can still win on marginal payback. The experimental curve gives each factory 15 production units on construction and one per subsequent level. A unit produces 50 times as much as in the previous tier. Its starting cost per unit of output rises fourfold. Double that factory's output at levels 10, 25, 50, 100 and 250. The existing introductory discount still ends at 25. Prestige keeps completed cycles and starts a new set of milestones.
+
+The five-visit, 20% reserve simulation gives the Harvester 56% of income on purchase, 80% at level 10 and 93% at 25. Near level 50 its share can exceed 97%. The manual preview converts old cash to equivalent seconds of income and retains the original test save separately.

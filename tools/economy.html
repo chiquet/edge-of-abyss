@@ -21,26 +21,28 @@ i{display:block;height:7px;border-radius:3px;background:#70d3db}summary{cursor:p
 <label>Prestige<select id="prestige"><option>On</option><option>Off</option></select></label>
 </section>
 <section id="stats" aria-live="polite"></section>
-<h2>Time to first purchase</h2>
-<table><thead><tr><th>Factory</th><th>Normal</th><th id="clock">Test</th></tr></thead><tbody id="times"></tbody></table>
+<h2>Unlock timing and income share</h2>
+<table><thead><tr><th>Factory</th><th>At build</th><th>Normal</th><th id="clock">Test</th></tr></thead><tbody id="times"></tbody></table>
 <h2>Income by factory</h2>
 <label>Snapshot<select id="snapshot"><option>7</option><option>14</option><option selected>30</option><option>60</option><option>90</option></select></label>
 <p id="rate"></p>
 <table><thead><tr><th>Factory</th><th>Level</th><th>Prestige</th><th style="width:30%"></th><th>Share</th></tr></thead><tbody id="mix"></tbody></table>
 <details open><summary>How to read this simulation</summary>
 <p>Times are elapsed from a fresh start. Day snapshots follow the last visit of that day. Visits are spread over 16 waking hours. The first lasts 30 minutes, later visits 10 minutes. Each absence earns up to eight hours of income. The test clock divides all times, including visits and absences, by the selected speed. It is a projection for comparing runs, not an in-game setting.</p>
-<p>The buyer compares payback for one level and the next 25-level milestone, then buys toward the best option. Purchases take effect immediately with a short delay before the next order. Power is expanded in blocks of 25 as needed. Fleet spending is a fixed fraction of gross production. Battles, exotic matter gates, real ship orders and construction queues are outside this first model.</p>
-<p>Each factory adds output linearly, doubling its own production every 25 levels. Tier base output grows fivefold and the price per unit of base output grows 4.6× per tier. Standard prices grow by 6.5% per level. For factories 2–8, the discount falls linearly from 90% at level 2 to zero at level 25. Build prices and power costs are unchanged. After factory eight opens, each level-250 factory can begin its next cycle while retaining previous output. Prestige prices and output are experimental.</p></details>
+<p>The buyer compares payback for one level and the next milestone, then buys toward the best option. Purchases take effect immediately with a short delay before the next order. Power is expanded in blocks of 25 as needed. Fleet spending is a fixed fraction of gross production. Battles, exotic matter gates, real ship orders and construction queues are outside this first model.</p>
+<p>A new factory starts with 15 production units and gains one per level. Output doubles at levels 10, 25, 50, 100 and 250. Tier base output grows 50× and cost per unit grows 4× per tier. Standard prices grow by 6.5% per level. For factories 2–8, the discount falls linearly from 90% at level 2 to zero at level 25. The first build costs 15 base units. Power costs are unchanged. After factory eight opens, each level-250 factory can begin its next cycle while retaining previous output. Prestige prices and output are experimental.</p></details>
 <script>
-function simulate({hours=4,drain=.2,days=30,growth=1.065,step=4.6,scale=5,prestige=true}={}){
+function simulate({hours=4,drain=.2,days=30,growth=1.065,step=4,scale=50,prestige=true}={}){
   const level=Array(8).fill(0), opened=[0], events=[], snapshots=[];
   level[0]=1;
-  let cash=0, time=0, capacity=25, load=1, rate=5, last=0;
+  let cash=0, time=0, capacity=25, load=1, rate=75, last=0;
+  const milestones=[10,25,50,100,250];
+  const toNext=n=>milestones.find(m=>m>n%250)-n%250;
   function output(i,n){
     if(!n)return 0;
     const p=Math.floor((n-1)/250), l=n-p*250;
     const base=5*scale**i, jump=scale**8;
-    return base*(256000*(jump**p-1)/(jump-1)+jump**p*l*2**Math.floor(l/25));
+    return base*((250+14)*32*(jump**p-1)/(jump-1)+jump**p*(l+14)*2**milestones.filter(m=>m<=l).length);
   }
   function quote(i,count){
     const n=level[i], p=Math.floor(n/250);
@@ -49,13 +51,13 @@ function simulate({hours=4,drain=.2,days=30,growth=1.065,step=4.6,scale=5,presti
     const gain=output(i,n+count)-output(i,n);
     const watts=count*(i+1), plants=Math.max(0,Math.ceil((load+watts-capacity)/25));
     const powerCost=40*1.08**(capacity/25-1)*(1.08**plants-1)/.08;
-    // First build keeps its price. Discount early upgrades and taper back to
+    // First build starts with 15 production units. Discount early upgrades and taper back to
     // standard pricing by level 25. Sum per level so bulk and single costs agree.
     let factoryCost=0;
     for(let k=n;k<n+count;k++){
       const normal=growth**(k%250);
       const discount=i>0 && k>=1 && k<24 ? .90*(24-k)/23 : 0;
-      factoryCost+=unit*normal*(1-discount);
+      factoryCost+=unit*(k===0?15:1)*normal*(1-discount);
     }
     const cost=factoryCost+powerCost;
     return {i,count,gain,watts,plants,cost,score:cost/gain};
@@ -65,7 +67,7 @@ function simulate({hours=4,drain=.2,days=30,growth=1.065,step=4.6,scale=5,presti
     for(let i=0;i<8;i++){
       const n=level[i],p=Math.floor(n/250);
       if((!prestige || opened.length<8) && p) continue;
-      for(const count of new Set([1,25-n%25])){
+      for(const count of new Set([1,toNext(n)])){
         if(!n && count>1)continue;
         const option=quote(i,count);
         if(!pick||option.score<pick.score)pick=option;
@@ -90,7 +92,7 @@ function simulate({hours=4,drain=.2,days=30,growth=1.065,step=4.6,scale=5,presti
         const reset=level[i]>0 && level[i]%250===0;
         level[i]+=count;
         load+=watts; capacity+=25*plants; rate+=gain;
-        events.push({time,i,reset,rate,level:level[i],cost,plants});
+        events.push({share:output(i,level[i])/rate,time,i,reset,rate,level:level[i],cost,plants});
         const delay=Math.min(close-time,5+.1*((level[i]-1)%250)+.5*(count-1));
         cash+=delay*rate*(1-drain);time+=delay;
         next=best();
@@ -116,7 +118,7 @@ function draw(){
   const first=events.find(e=>e.reset), snap=snapshots[day-1];
   el('stats').innerHTML=[['Factory 8',opened[7]],['At '+speed+'×',opened[7]/speed],['First prestige',first?.time]].map(([title,t])=>'<article><small>'+title+'</small><strong>'+duration(t)+'</strong></article>').join('');
   el('clock').textContent=speed+'× test';
-  el('times').innerHTML=opened.map((t,i)=>'<tr><td>F'+(i+1)+'</td><td>'+duration(t)+'</td><td>'+duration(t/speed)+'</td></tr>').join('');
+  el('times').innerHTML=opened.map((t,i)=>'<tr><td>F'+(i+1)+'</td><td>'+Math.round(100*(events.find(e=>e.i===i&&e.level===1)?.share??1))+'%</td><td>'+duration(t)+'</td><td>'+duration(t/speed)+'</td></tr>').join('');
   el('rate').textContent='Day '+day+' · '+snap.rate.toLocaleString('en-US')+' resources/s · Power '+snap.load+' / '+snap.capacity;
   el('mix').innerHTML=snap.level.map((n,i)=>'<tr><td>F'+(i+1)+'</td><td>'+(n?(n-1)%250+1:'—')+'</td><td>'+Math.max(0,Math.floor((n-1)/250))+'</td><td><i style="width:'+100*snap.shares[i]+'%"></i></td><td>'+(100*snap.shares[i]).toFixed(1)+'%</td></tr>').join('');
 }

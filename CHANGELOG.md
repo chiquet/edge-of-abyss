@@ -29,3 +29,6 @@ Added the manual industry test in tools/playtest.html and applied introductory p
 
 ### Faster introductory discount fade
 The discount declines each level from 90% at level 2 to zero at level 25. With 1,551 of 1,575 power used, the next Quantum Forge upgrade at level 2 pays back in 4h 9m versus 8h 25m for the level 14 Matter Synthesizer. Five simulated visits per day reach factory eight in 7 days with 20% reserved or 5 days 16 hours with full reinvestment. The earlier estimate with full reinvestment is superseded.
+
+### Factory unlock and milestone playtest
+Replaced regular 25-level bonuses with milestones at 10, 25, 50, 100 and 250. Increased starting production and tier separation. Added simulated income share at unlock and updated manual milestone buttons, large number formatting and test save conversion. The five-visit model reaches factory eight at seven days with 20% reserved, or five days 16 hours with no reserve. First prestige with 20% reserved occurs after 11 days 16 hours.

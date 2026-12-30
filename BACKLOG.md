@@ -33,3 +33,4 @@
 - Test acceleration with human input timings. A uniform 60× projection compresses the first two purchases of new factories into 12 seconds.
 - Check later prestige cycles and the impact of the eight-hour offline cap before selecting parameters. Plan save migration before replacing existing facilities.
 - Playtest overlapping introductory discounts on factories 2–8 as prices return to standard by level 25. Check whether older milestones become appealing again.
+- Check whether the newest factory dominates too strongly after level 25. Compare the wait from levels 50 to 100 with saving for the next factory, and inspect older milestone paybacks.
