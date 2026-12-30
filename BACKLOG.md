@@ -1,8 +1,15 @@
 # Backlog — Edge of Abyss
 
+## v0.7 playtest
+- [ ] Compare the opportunity cost of refining versus saving exotic matter for another lane. Check repeat farming of shallow investigations.
+- [ ] Test whether adding ships helps enough to justify the combined repair bill. Review sharp rank cost jumps near factory unlocks.
+- [ ] Compare survey returns with the cost of the next factory upgrade, including after multiple prestiges. Test two prestiges on different factories against the fifth lane price.
+- [ ] Decide how to recognise legacy fleet investment before a public release.
+
 ## Expedition trial
 - [ ] Consider crew and power as future resources. Keep crew narrative only during the trial.
-- [ ] Tune repair costs, lane requirements and high-exposure equipment loss. Map mine thresholds to factories 3, 6, 8 and multiple prestiges before integration.
+- [ ] Tune repair costs, lane requirements and high-exposure equipment loss.
+- [x] Map lane thresholds to factories 3, 6, 8 and multiple prestiges.
 - [x] Tie crew transmissions to vessel losses, emergency recoveries and exposure.
 - [ ] Add artefact-specific testimony and evaluate Tracery or RiTa if the narrative outgrows the offline line pools.
 - [ ] Playtest the cost of losing a favourite module, empty loadouts, repair costs and the temptation to continue past a completed survey.

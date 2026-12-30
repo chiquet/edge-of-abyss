@@ -1,4 +1,4 @@
-"""Offline v0.62 controls, model parity and migration. Run from repository root."""
+"""Offline v0.7 controls, model parity and migration. Run from repository root."""
 import subprocess
 from pathlib import Path
 from shutil import which
@@ -24,9 +24,9 @@ with sync_playwright() as pw:
     js("S.res=10000; S.mine=9; S.refinery=2; S.intel=77; queue(0); upgrade('mine'); deploy(); save()")
     end = js('S.op.end')
     page.goto(url)
-    assert js('S.op.end')==end and js('S.intel===77 && S.levels[0]===10 && S.levels[1]===2')
+    assert js('s.run===null') and js('S.levels[0]===10 && S.levels[1]===2')
     assert js("!!localStorage.getItem('edgeOfAbyss_proto_04_v1')")
-    js('S=fresh();S.res=1e9;render();save()')
+    js('Object.assign(S,fresh(),{voyage:s,res:1e9});render();save()')
     assert js("gated(1) && !document.querySelector('#plant1 .charge') && income()===75")
     btn=page.locator('#plant0 .charge')
     btn.hover()
@@ -81,20 +81,20 @@ with sync_playwright() as pw:
     page.goto('https://industry.test/tools/playtest.html?mode=levels&limit=1000')
     assert js('(levels)=>{state.level=levels;build();return [rate,quote(7,1),quote(2,70)]}',levels)==expected
     page.goto('https://industry.test/previous')
-    js("""localStorage.removeItem('edgeOfAbyss_proto_061_v3');
+    js("""localStorage.removeItem('edgeOfAbyss_proto_07');localStorage.removeItem('edgeOfAbyss_proto_061_v3');
           S=fresh();S.levels=[251,2,1,0,0,0,0,0];S.mute=true;S.speed=10;
           S.intel=87;S.samples=57;S.ships[0].xp=8;deploy();queue(0);
           S.res=income()*600;save()""")
     end=js('S.op.end')
     page.goto(url)
-    assert js('S.op.end')==end
-    assert js('S.v===3 && S.speed===10 && S.mute && S.intel===87 && S.samples===57')
+    assert js('!s.run')
+    assert js('S.v===4 && S.speed===10 && S.mute && S.samples===57')
     assert js('S.levels.join() === "1001,2,1,0,0,0,0,0" && !gated(2) && gated(3)')
-    assert js('S.res/income()>=600 && S.res/income()<670 && S.op.ships[0].xp===8')
+    assert js('S.res/income()>=600 && S.res/income()<670 ')
     page.reload()
     assert js("S.levels[0]===1001 && JSON.parse(localStorage.getItem('edgeOfAbyss_proto_06_v2')).levels[0]===251")
     page.goto('https://industry.test/v61')
-    js('S.levels=[3250,2900,2180,1131,1085,1050,1013,1009];S.res=income()*60;save()')
+    js('localStorage.removeItem("edgeOfAbyss_proto_07");S.levels=[3250,2900,2180,1131,1085,1050,1013,1009];S.res=income()*60;save()')
     before=js('[S.levels,income(),quote(7,1)]')
     page.goto(url)
     assert js('[S.levels,income(),quote(7,1)]')==before

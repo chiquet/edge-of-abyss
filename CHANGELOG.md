@@ -2,6 +2,11 @@
 
 This is a retrospective summary from the conversation, not an independently audited release log.
 
+## v0.7 · Integrated preview
+- Combined the eight-factory economy with crewed expeditions, equipment risk, exposure and variable crew reports in index.html.
+- Added depth-based costs, industrial gate requirements, permanent refining research and a per-flight breakdown of recovered resources, launch fee and repair liability.
+- Added isolated checkpoints at depths 3, 10, 21 and 36. The campaign imports industrial progress while keeping legacy saves separate.
+
 ## Unreleased · Expedition Lab 02
 - Added varied crew reports based on resolved outcomes, including interrupted distress calls and surviving captains naming missing ships.
 - Replaced combat with crewed exploration, protective equipment, environmental hazards, captain’s logs and rising exposure.

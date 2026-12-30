@@ -1,4 +1,5 @@
-"""Run from repository root with Python Playwright and Chromium."""
+"""Original fleet migration and combat regression tests through v0.62. See integration.py for v0.7."""
+import subprocess
 from pathlib import Path
 from shutil import which
 from playwright.sync_api import sync_playwright
@@ -10,8 +11,9 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     # Isolate browser storage while sharing one origin between versions.
+    baseline = subprocess.check_output(['git','show','29cf5a0:index.html'])
     page.route("https://game.test/**", lambda route: route.fulfill(
-        path=Path(route.request.url.split("/")[-1]), content_type="text/html"))
+        body=baseline if route.request.url.endswith('/index.html') else Path(route.request.url.split("/")[-1]).read_bytes(), content_type="text/html"))
     old = "https://game.test/edge_of_abyss_v04.html"
     new = "https://game.test/index.html"
     js = page.evaluate

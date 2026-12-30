@@ -2,6 +2,23 @@
 
 This document distills the project discussion through prototype v0.5 (December 29, 2026). It is a handoff, not a verbatim transcript. User-approved design direction takes precedence over provisional prototype parameters and assistant suggestions.
 
+## v0.7 · Integrated playtest
+
+The main HTML uses the Lab 02 crewed expedition rules below. The same eight factories finance launches, hull repairs, ship construction, ranks and lane expansion. Production continues during an expedition. The roster and equipment are locked until return. Research spends recovered exotic matter on a permanent 1.5× production boost per step. Factory costs stay fixed. Exposure, new damage, cargo, equipment losses and captain logs persist through reloads.
+
+Depth pricing uses the combined base production of the minimum factory levels needed to open each new tier. Factory 1–8 correspond to depths 1, 2, 3, 5, 7, 10, 15 and 21. Depth 36 uses two completed prestiges on the eighth factory as a price reference. Interpolate geometrically between anchors and extrapolate beyond the last. Prices are independent of the player's current rate, test speed and party power. A launch costs 12 seconds at the selected depth, a rank upgrade costs 40 seconds at the target rank, and repairs use current rank. Recovery can fund industry immediately upon extraction. A flight summary subtracts the fee and incremental repair liability from secured resources. It excludes passive income, gear and matter. Repairing remains a separate purchase.
+
+| Lane | Survey and extract | Industrial milestone | Matter | Reference hours |
+|---|---|---|---|---|
+| 2 | 3 | Automated foundry | 12 | 2 |
+| 3 | 10 | Matter synthesizer | 36 | 6 |
+| 4 | 21 | Singularity harvester | 80 | 12 |
+| 5 | 36 | All factories and two prestiges in total | 160 | 24 |
+
+On the same origin, the default campaign copies industry, resources, exotic matter, sound and speed into edgeOfAbyss_proto_07. Old ships, equipment, orders and operations stay in the untouched original save. The new expedition roster starts fresh. Each ?trial=3, 10, 21 or 36 checkpoint has its own save at 60× with a matching industry and party. Switch in Lab / Log → Research → Playtest checkpoints.
+
+Run python tests/integration.py for the shared economy, python tests/industry.py for controls and migration, node tests/returns.js for repeatable single-passage economics and node tests/pacing.js for unmodified factory pacing. The historical fleet smoke test uses v0.62.
+
 ## Expedition Lab 02 · tools/expedition.html
 
 Each ship has a captain and crew. Their reports progress from instrument readings toward testimony and prayer. Crew and power are deferred as resources. No weapons or opponents appear in the trial. Compare two passages, optionally scan, then take environmental damage based on radiation, gravity and anomaly protection. Anomalies enter the hazard pool at depth 11. An active specialist adds 28 protection in its channel to companions. The Pathfinder adds a scan. The Ark carries extra cargo.
