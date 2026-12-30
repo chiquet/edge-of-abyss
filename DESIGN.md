@@ -2,6 +2,17 @@
 
 This document distills the project discussion through prototype v0.5 (December 29, 2026). It is a handoff, not a verbatim transcript. User-approved design direction takes precedence over provisional prototype parameters and assistant suggestions.
 
+## Prototype 06 — current rules
+
+The following rules supersede the historical facility and HUD notes below. Eight factories contribute independently, using the model in the final section. Buy one ordinary level with a tap. Hold for 680 ms to build, reach the next milestone or prestige. The price includes any required expansion of the single power station in blocks of 25. New purchases take effect when the hold finishes. Prestige begins at level 250 once the eighth factory exists. The shipyard and research array remain separately upgradeable in Fleet and Lab. Industrial Breakthrough is retired.
+
+The resource speed selector multiplies conventional income only. It defaults to 1×. At 10×, 60× and 168× a single offline absence still earns at most eight simulated hours of resources. Payback is expressed in base production time. Fleet orders, encounters and expedition timers keep real time. The station stays visible while the lower panel scrolls. Sound is optional and new reward animations honor reduced motion.
+
+### Save transition
+- Read the local v0.6 key first. If absent, copy a v0.4 or v0.5 save from the original key, which remains intact. Factory test saves belong to the standalone preview.
+- Credit paid construction once at conversion. Assign developed facilities to successive factories in mine, refinery, foundry, fusion, sensor, exotic, reactor and yard order. Skip empty facilities and starter-only reactor and yard. Preserve cumulative levels including prestige. Keep the existing yard, foundry fabrication bonus and scan progress for fleet support.
+- Convert conventional resources using the ratio of new to old production to preserve seconds of income. The old Industrial Breakthrough factor counts in the prior rate only. Resume remaining offline time with the new economy. Keep inventory, ships, queues, expeditions and reports.
+
 ## Vision
 A portrait-first, HTML-based incremental/idle game combining an industrial space outpost with blind, high-risk expeditions into a black hole. Eventually package for iOS and Android, but retain easy browser playtesting. The base is the stable, satisfying economy; the abyss is the uncertain strategic risk. There is no real-money wagering. The game begins as civilian exploration and gradually militarises as a consequence of the player's discoveries. Lovecraftian horror emerges through gameplay, visuals, sound and telemetry, with little or no exposition and no explicit depiction of the enemy or combat.
 
@@ -49,7 +60,7 @@ Automatically extract conventional resources and generate power; invest in perma
 ## Industrial simulation branch
 The next economy targets approximately seven elapsed days to the eighth resource factory, plus a separate power station. Each factory adds production independently. Per-factory prestige provides longer-term expansion. Early playtests should use accelerated time.
 
-Open tools/economy.html in a browser for a standalone 90-day model. Its price curves, power purchases, post-factory-eight prestige gate and time scales are experimental. The deployed v0.5 rules above still describe the game. No game saves are accessed.
+Open tools/economy.html in a browser for a standalone 90-day model. Its price curves, power purchases, post-factory-eight prestige gate and time scales are experimental. The v0.5 rules are historical. No game saves are accessed.
 
 In the five-visit scenario with 20% of production reserved for fleets, factories 7 and 8 open after approximately 2 and 7 days. First prestige occurs around day 10. At day 30 the first two factories supply about 47% of total income together. Three visits per day put factory 8 at 7 days 8 hours. One daily visit takes 22 days with the eight-hour offline cap. These are model results under a payback-based purchase strategy. They exclude exotic matter requirements and actual expedition outcomes.
 

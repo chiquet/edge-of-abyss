@@ -2,6 +2,12 @@
 
 This is a retrospective summary from the conversation, not an independently audited release log.
 
+## v0.6 — Industry and feedback
+- Integrated the eight-factory playtest, automatic power expansion, individual prestige and optional resource acceleration. Added a separate save with one-time conversion from v0.4 and v0.5.
+- Added hold-to-upgrade charging, synthesized chimes, income sparks, milestone bursts, sound toggle and reduced-motion support. Added feedback for fabrication, recon, launch, research, equipment and recovered cargo.
+- Anchored the scene, moved the launch button to the status line, and moved support upgrades to Fleet and Lab. Removed Industrial Breakthrough.
+- Run `python tests/smoke.py` and `python tests/industry.py` in a checkout with Git history, Playwright and Chromium.
+
 ## v0.1
 Initial self-contained HTML prototype with passive extraction/power, production queues, three elements, independent offence and defence, blind expeditions, reconnaissance, casualties and repairs, veterancy, randomized gear, research, procedural station growth, local saves and offline progression. Browser testing reported; native iPhone verification incomplete.
 
@@ -21,7 +27,7 @@ The follow-up corrects the launch label for an empty selection and the accessibl
 
 Chromium touch emulation passed at 320×568 and 390×844 for tab width checks. The regression suite also covers v0.4 offline construction and ship production, an active v0.4 expedition, reload during flight and loot, both acknowledgement paths, threat refresh and sample multiplier and casualty calculations. Run `python tests/smoke.py` from the repository root with Python Playwright and Chromium installed.
 
-## Unreleased — economy simulation
+## Pre-v0.6 economy simulation
 Added a standalone 90-day industrial simulator with adjustable visits, fleet budget, prestige and accelerated time projections. Game code and storage are unchanged.
 
 ### Economy preview update

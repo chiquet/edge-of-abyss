@@ -2,15 +2,18 @@
 
 ## v0.5 playtest feedback
 
-- [ ] Keep the base and black hole visible across all tabs in portrait mode. Make only the lower panel scroll so players can reach all controls without moving the scene offscreen.
-- [ ] Move the round launch control down to the middle of the status line between “Fabricator idle” and the docked vessel count.
+- [x] Keep the base and black hole visible across all tabs in portrait mode. Make only the lower panel scroll so players can reach all controls without moving the scene offscreen.
+- [x] Move the round launch control down to the middle of the status line between “Fabricator idle” and the docked vessel count.
 - [ ] Make the resource bar background slightly transparent while keeping the counters readable.
 - [ ] Allow players to cancel queued fleet production.
-- [ ] Remove Industrial Breakthrough for now. Longer term, let players spend exotic matter in a full technology tree.
+- [x] Remove Industrial Breakthrough for now.
+- [ ] Let players spend exotic matter in a full technology tree.
 - [ ] Apply equipment by ship class. Managing hundreds of individual loadouts is impractical.
 - [ ] Investigate transient difficulty scaling. The screenshot shows 128 vessels with 1.74K power against ~56 threat (about 31×). Check current fleet power when generating each new transient expedition. Keep its difficulty fixed once it appears.
 
-## Remaining v0.5 verification
+## v0.6 verification
+- Check hold duration, scrolling, chime levels and reduced motion on a physical phone. Assess frequent award effects during batch ship production.
+- Check the existing encounter refresh caps under the new production magnitudes before considering fleet changes.
 - Play through on a physical iPhone in Safari. Check safe areas, scrolling, touch targets, background/resume and portrait readability of the countdown and both overlays.
 - Test a long-running player save at late-game magnitudes. Automated checks use isolated v0.4 saves.
 - Keep GitHub Pages on main at the repository root. After each release compare the live HTML with the tested index.html.

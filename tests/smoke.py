@@ -27,13 +27,13 @@ with sync_playwright() as pw:
     page.goto(new)
     assert js("S.seed") == seed
     assert js("S.res") > before + 280
-    assert js("S.ships.length===7 && S.mine===2 && !S.queue.length && !S.builds.length")
+    assert js("S.ships.length===7 && S.levels[0]===2 && !S.queue.length && !S.builds.length")
     assert js("tab==='base' && launchText.textContent==='PREPARE'")
     assert js("casualtyChance(2,4,16)") > risk
     assert js("casualtyChance(2,4,16,1,true)>casualtyChance(2,4,16)")
     assert js("casualtyChance(2,4,16,.58)<casualtyChance(2,4,16,1.6)")
-    js("S.mine=5; S.yard=2; S.refinery=1; render()")
-    assert js("content.innerText.includes('1.12×') && content.innerText.includes('×1.55')")
+    js("S.yard=2; tab='fleet'; render()")
+    assert js("content.innerText.includes('1.12×')")
     for width, height in [(320,568),(390,844)]:
         page.set_viewport_size(dict(width=width,height=height))
         for tab in ['base','fleet','ops','lab','base']:
@@ -59,11 +59,12 @@ with sync_playwright() as pw:
     assert js("modal.dataset.mode==='loot'")
     tap('[data-do=ack]')
     assert js("S.report.ack && launchText.textContent==='PREPARE'")
-    assert js("(()=>{let id=S.routine.id,p=S.routine.power; S.mine=50; advance(Date.now());return id===S.routine.id && p===S.routine.power})()")
+    assert js("(()=>{let id=S.routine.id,p=S.routine.power; S.levels[0]=50; advance(Date.now());return id===S.routine.id && p===S.routine.power})()")
     js("S.transient.expires=Date.now()-1; window.prevId=S.transient.id; advance(Date.now())")
     assert js("S.transient.id!==window.prevId")
     page.goto(old)
-    js("S=fresh(); S.routine.power=1e6; deploy(); save()")
+    # Simulate a second first launch, with only the legacy save present.
+    js("localStorage.removeItem('edgeOfAbyss_proto_06_v2'); S=fresh(); S.routine.power=1e6; deploy(); save()")
     end = js("S.op.end")
     page.goto(new)
     assert js("S.op.end") == end
