@@ -38,3 +38,4 @@
 - Playtest overlapping introductory discounts on factories 2–8 as prices return to standard by level 25. Check whether older milestones become appealing again.
 - Check whether the newest factory dominates too strongly after level 25. Compare the wait from levels 50 to 100 with saving for the next factory, and inspect older milestone paybacks.
 - Compare ways to spread useful purchases across a visit without shortening factory progression. Check days 3–7 with both buyer strategies in tools/pacing.html.
+- Playtest the 1,000-level curve at 1×. Check repeated +1 purchases, dominance of later factories, bulk purchase options and older factories after prestige. Test beyond 14 days before adoption.

@@ -76,3 +76,12 @@ The five-visit, 20% reserve simulation gives the Harvester 56% of income on purc
 Open tools/pacing.html to compare v0.6 against a lower cost per output unit across tiers. The early-level trial changes the tier factor at level 2 and interpolates back to the standard factor geometrically by level 25. The full-cycle trial changes builds and upgrades through 250. Both leave prestige pricing and output unchanged. Trials have separate browser saves.
 
 A useful purchase raises total production by at least the selected percentage. Measure the fraction of scheduled active time during which no such order is affordable separately from visits where none was bought. Neither measure directly predicts whether a person will stay engaged. The first visit lasts 30 minutes and subsequent visits last 10 minutes. The buyer delay approximates interaction time. The manual trial reinvests all production and supports time skips.
+
+### Extended level trial
+The target is at most two minutes between purchases adding at least 1% to total income during active visits. In tools/pacing.html select More levels. The default trial uses 1,000 levels, with alternatives of 500 and 2,500. These are experimental rules for the simulator and isolated manual test only.
+
+- Every level grows local production by 2%. Double again at 10, 25, 50, 100, 250, 500, 750, 1,000, 1,500, 2,000 and 2,500 through the selected cap.
+- Factories 2–8 require levels 10, 25, 100, 250, 500, 600 and 750 of the preceding factory, bounded by the cap. A new factory costs 60 seconds of its predecessor's production at that gate and starts with 2.5 times that output.
+- Prices grow from 10 to 55 seconds of the factory's own output. The trial excludes power. Extra batches appear when a single level contributes less than 1% of total income.
+- After unlocking factory eight, prestige at the selected cap starts a new cycle at 1.75 times the previous cycle's final output.
+- Both simulated buyers pause 5–25 seconds per order. Gaps include visit boundaries and exclude time away. The 14-day trial projection limits the scope of the experiment. Long-term production, older factory relevance and numeric range still need evaluation.

@@ -1,6 +1,6 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Edge of Abyss · Factory test</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;background:#080d13;color:#eff3f4;font:15px system-ui;max-width:610px;padding:0 12px 40px}header{position:sticky;top:0;background:#080d13f8;padding:14px 0 10px;border-bottom:1px solid #344352}small,a{color:#8cd6de}small{font:11px monospace;letter-spacing:1px}h1{font-size:22px;margin:4px 0}p{font-size:13px;color:#afc0cb;line-height:1.5;margin:6px 0}button,select{font:600 14px system-ui;color:#fecc99;background:#36271c;border:1px solid #91633b;border-radius:8px;padding:10px 7px;min-height:44px;touch-action:manipulation}button:disabled{background:#141f29;color:#92a5b4;border-color:#303f4b}section{background:#101923;border:1px solid #263542;border-radius:12px;margin:10px 0;padding:12px}div{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}button{flex:1}b{color:#fcbb80}progress{width:100%;height:7px;accent-color:#64bcca}select{color:#cfe6ef;background:#14232f;border-color:#344957}aside{font:13px monospace;color:#88d9db}summary{padding:12px 0;cursor:pointer}
+*{box-sizing:border-box}body{margin:auto;background:#080d13;color:#eff3f4;font:15px system-ui;max-width:610px;padding:0 12px 40px}header{position:sticky;top:0;background:#080d13f8;padding:14px 0 10px;border-bottom:1px solid #344352}small,a{color:#8cd6de}small{font:11px monospace;letter-spacing:1px}h1{font-size:22px;margin:4px 0}p{font-size:13px;color:#afc0cb;line-height:1.5;margin:6px 0}button,select{font:600 14px system-ui;color:#fecc99;background:#36271c;border:1px solid #91633b;border-radius:8px;padding:10px 7px;min-height:44px;touch-action:manipulation}button:not(:disabled){border-color:#ffad58;background:#753816;color:white}button:disabled{background:#141f29;color:#92a5b4;border-color:#303f4b}section{background:#101923;border:1px solid #263542;border-radius:12px;margin:10px 0;padding:12px}div{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}button{flex:1}b{color:#fcbb80}progress{width:100%;height:7px;accent-color:#64bcca}select{color:#cfe6ef;background:#14232f;border-color:#344957}aside{font:13px monospace;color:#88d9db}summary{padding:12px 0;cursor:pointer}
 </style>
 <header><div><small>EDGE OF ABYSS / INDUSTRY</small><aside id=clock></aside></div>
 <h1 id=balance></h1><div><aside id=flow></aside><aside id=power></aside></div>
@@ -10,11 +10,14 @@
 <details><summary>Test settings &amp; assumptions</summary><p>All income goes to industry. Orders finish instantly. Power grows automatically in blocks of 25. Prestige unlocks at level 250 after opening factory eight. Offline income caps at eight simulated hours per absence. Pause before leaving to freeze the test.</p>
 <p id=storage>Saved locally in this browser.</p><p><a href="economy.html">Open automatic simulator</a> · Set fleet budget to 0% to compare.</p>
 <button onclick="if(confirm('Restart only the economy test?')){state=fresh();build();tick()}">Restart test</button></details>
+<script src="levels.js"></script>
 <script>
 const params=new URLSearchParams(location.search);
-const mode=['flat','ramp'].includes(params.get('mode'))?params.get('mode'):'base';
+const mode=['flat','ramp','levels'].includes(params.get('mode'))?params.get('mode'):'base';
 const tier=[1,1.5,2,2.5,3,3.5,4].includes(+params.get('tier'))?+params.get('tier'):4;
-const key=mode==='base'?'abyss.manual.industry.2':'abyss.pacing.'+mode+'.'+tier,fresh=()=>({level:[1,0,0,0,0,0,0,0],cash:0,time:0,speed:10,last:Date.now()});
+const trial=mode==='levels'?levelCurve([500,1000,2500].includes(+params.get('limit'))?+params.get('limit'):1000):null;
+const limit=trial?.limit??250;
+const key=trial?'abyss.levels.1.'+limit:mode==='base'?'abyss.manual.industry.2':'abyss.pacing.'+mode+'.'+tier,fresh=()=>({level:[1,0,0,0,0,0,0,0],cash:0,time:0,speed:trial?1:10,last:Date.now()});
 let state=fresh();
 if(mode!=='base'){
  document.querySelector('header+ p').textContent='Trial · '+tier+'× per tier · '+(mode==='ramp'?'Early upgrades only':'Full first cycle')+' · Separate test save. Full reinvestment, no fleet spending.';
@@ -26,19 +29,28 @@ const $=id=>document.getElementById(id),fmt=x=>{
  const group=Math.floor(Math.log10(Math.max(1,x))/3);
  if(group<5)return x.toLocaleString('en',{notation:'compact',maximumFractionDigits:2});
  const k=group-5;
+ if(group>680)return x.toExponential(2);
  return (x/1000**group).toFixed(2)+String.fromCharCode(97+Math.floor(k/26),97+k%26);
 };
 const scale=50,step=4,growth=1.065;
 let level,load,capacity,rate;
+if(trial){
+ state.speed=state.speed??1;
+ $('back').href='pacing.html?mode=levels&limit='+limit;
+ document.querySelector('header+ p').textContent=limit+' levels · +2% per level · ×2 at '+trial.milestones.join(', ')+'. Tap +1 or buy a whole milestone.';
+ document.querySelector('details p').textContent='All income goes to industry. No power costs. Prestige opens at the level cap with all eight factories built. Away earnings cap at eight simulated hours. Pause to freeze.';
+}
   const milestones=[10,25,50,100,250];
-  const toNext=n=>milestones.find(m=>m>n%250)-n%250;
+  const toNext=trial?.toNext??(n=>milestones.find(m=>m>n%250)-n%250);
   function output(i,n){
+    if(trial)return trial.output(i,n);
     if(!n)return 0;
     const p=Math.floor((n-1)/250), l=n-p*250;
     const base=5*scale**i, jump=scale**8;
     return base*((250+14)*32*(jump**p-1)/(jump-1)+jump**p*(l+14)*2**milestones.filter(m=>m<=l).length);
   }
   function quote(i,count){
+    if(trial)return trial.quote(level,i,count);
     const n=level[i], p=Math.floor(n/250);
     const seconds=p ? step**7*1.3**(i+1)*2**(p-1) : step**i;
     const unit=5*scale**(i+8*p)*10*seconds;
@@ -85,20 +97,25 @@ function build(){
  $('speed').value=state.speed;
  const main=document.querySelector('main');main.replaceChildren();
  for(let i=0;i<8;i++){
- const n=level[i],l=n?(n-1)%250+1:0,p=(n-l)/250;
+ const n=level[i],l=n?(n-1)%limit+1:0,p=(n-l)/limit;
  const card=document.createElement('section');main.append(card);
- card.innerHTML='<div><strong>'+names[i]+'</strong><b>'+(n?(p?'P'+p+' · ':'')+'Lv '+l:'New')+'</b></div><progress max="'+(l===250?250:l+toNext(n))+'" value="'+l+'"></progress><p>'+fmt(output(i,n))+'/s · '+(100*output(i,n)/rate).toFixed(1)+'% of income · '+(l===250?'Max level':'Next ×2 at '+(l+toNext(n)))+'</p>';
- if(l===250&&!level[7]){card.innerHTML+='<p>Prestige awaits factory eight.</p>';continue}
- if(i && n>0 && n<24){
+ if(trial&&!n&&i&&level[i-1]<trial.gates[i-1]){
+   card.innerHTML='<strong>'+names[i]+'</strong><p>Open at '+names[i-1]+' level '+trial.gates[i-1]+' · '+(trial.gates[i-1]-level[i-1])+' levels left</p>';
+   break;
+ }
+ card.innerHTML='<div><strong>'+names[i]+'</strong><b>'+(n?(p?'P'+p+' · ':'')+'Lv '+l:'New')+'</b></div><progress max="'+(l===limit?limit:l+toNext(n))+'" value="'+l+'"></progress><p>'+fmt(output(i,n))+'/s · '+(100*output(i,n)/rate).toFixed(1)+'% of income · '+(l===limit?'Max level':'Next ×2 at '+(l+toNext(n)))+'</p>';
+ if(l===limit&&!level[7]){card.innerHTML+='<p>Prestige awaits factory eight.</p>';continue}
+ if(!trial && i && n>0 && n<24){
    const tag=document.createElement('aside');
    tag.textContent=Math.round(90*(24-n)/23)+'% off next level · ends at Lv 25';
    card.append(tag);
  }
  const row=document.createElement('div');card.append(row);
- for(const count of new Set(!n||l===250?[1]:[1,toNext(n)])){
+ for(const count of new Set(!n||l===limit?[1]:trial?[...trial.counts(i,level,rate)].sort((a,b)=>a-b):[1,toNext(n)])){
  const q=quote(i,count),button=document.createElement('button');row.append(button);
- button.innerHTML=(!n?'Build':l===250?'Prestige':'+'+count)+' · '+fmt(q.cost)+'<br><span style="font-size:12px">+'+fmt(q.gain)+'/s</span>';
+ button.innerHTML=(!n?'Build':l===limit?'Prestige':'+'+count)+' · '+fmt(q.cost)+'<br><span style="font-size:12px">+'+fmt(q.gain)+'/s</span>';
  button.price=q.cost;
+ if(trial&&n&&l!==limit&&count===toNext(n))button.innerHTML+=' · ×2';
  button.onclick=()=>{tick();if(state.cash<q.cost)return;state.cash-=q.cost;level[i]+=count;build();tick()};
  }
  const info=document.createElement('p');info.id='eta'+i;card.append(info);
@@ -109,11 +126,12 @@ function tick(extra=0){
  const now=Date.now(),elapsed=Math.max(0,Math.min(28800,(now-state.last)*state.speed/1000))+extra;
  state.last=now;state.time+=elapsed;state.cash+=elapsed*rate;
  $('balance').textContent=fmt(state.cash)+' resources';
- $('flow').textContent='+'+fmt(rate)+'/s';$('power').textContent='Power '+load+' / '+capacity;
+ $('flow').textContent='+'+fmt(rate)+'/s';$('power').textContent=trial?level.filter(Boolean).length+' / 8 online':'Power '+load+' / '+capacity;
  $('clock').textContent=duration(state.time);
  document.querySelectorAll('main button').forEach(b=>b.disabled=b.price>state.cash);
  for(let i=0;i<8;i++)if($('eta'+i)){
  const q=quote(i,1),wait=Math.max(0,(q.cost-state.cash)/rate);
+ if(trial){$('eta'+i).textContent=wait?(state.speed?'Ready in '+duration(Math.ceil(wait/state.speed)):'Paused'):'Available';continue}
  $('eta'+i).textContent=(wait?'Ready in '+duration(Math.ceil(wait)):'Available')+' · Payback '+duration(q.score)+(q.plants?' · Power +25':'');
  }
  try{localStorage.setItem(key,JSON.stringify(state))}catch{$('storage').textContent='Browser storage unavailable.'}

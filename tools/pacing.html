@@ -21,8 +21,9 @@ a{color:#91e2ea}option{background:#15212b}.windows{display:grid;grid-template-co
 <h1>How often can you upgrade?</h1>
 <p>Compare a week of play against v0.6. Both buyers start with the same factory and follow the same schedule. No game saves are used.</p>
 <section>
-<label>Trial prices<select id="mode"><option value="ramp">Early levels only</option><option value="flat">Entire first cycle</option></select></label>
-<label>Tier cost factor<select id="tier"><option>1</option><option>1.5</option><option selected>2</option><option>2.5</option><option>3</option><option>3.5</option><option>4</option></select></label>
+<label>Trial prices<select id="mode"><option value="levels">More levels</option><option value="ramp">Early levels only</option><option value="flat">Entire first cycle</option></select></label>
+<label id="capRow">Levels per cycle<select id="limit"><option>500</option><option selected>1000</option><option>2500</option></select></label>
+<label hidden id="tierRow">Tier cost factor<select id="tier"><option>1</option><option>1.5</option><option selected>2</option><option>2.5</option><option>3</option><option>3.5</option><option>4</option></select></label>
 <label>Buyer strategy<select id="policy"><option value="roi">Best payback</option><option value="active">Buy when useful</option></select></label>
 <label>Minimum income gain<select id="threshold"><option value=".001">0.1%</option><option value=".005">0.5%</option><option selected value=".01">1%</option><option value=".02">2%</option><option value=".05">5%</option></select></label>
 <label>Visits per day<select id="hours"><option value="24">1</option><option value="16">2</option><option value="8">3</option><option value="4" selected>5</option><option value="1">17</option></select></label>
@@ -32,6 +33,8 @@ a{color:#91e2ea}option{background:#15212b}.windows{display:grid;grid-template-co
 </section>
 <p id="definition"></p>
 <h2>First seven days</h2>
+<section id="goal" aria-live="polite"></section>
+<p><a id="manual">Play this trial →</a></p>
 <table><thead><tr><th>Measure</th><th>v0.6</th><th>Trial</th></tr></thead><tbody id="metrics"></tbody></table>
 <p>“Blocked” means no affordable order meets the minimum gain. “Quiet” means the buyer made no qualifying purchase during that visit, even if one was available.</p>
 <h2>Useful purchases per day</h2>
@@ -39,10 +42,10 @@ a{color:#91e2ea}option{background:#15212b}.windows{display:grid;grid-template-co
 <p>Each orange bar shows the fraction of active time blocked that day. Counts include builds, individual levels and bulk orders. Each purchase counts once.</p>
 <p><a id="try">Play the trial manually →</a> &nbsp; <a href="playtest.html">Play v0.6 prices</a></p>
 <details><summary>What does the buyer do?</summary>
-<p>Best payback targets the lowest cost per added unit of output, buying one level toward a bulk goal if necessary. Buy when useful favors an affordable qualifying action over saving and can switch to a cheaper useful purchase while waiting. Otherwise it follows the same strategy. Both can buy smaller gains. Level 250 prestige requires all factories.</p>
+<p>Best payback targets the lowest cost per added unit of output, buying one level toward a bulk goal if necessary. Buy when useful favors an affordable qualifying action over saving and can switch to a cheaper useful purchase while waiting. Otherwise it follows the same strategy. Both can buy smaller gains. Prestige requires all eight factories. The model assumes a 5–25 second pause after each purchase, including bulk orders, for both buyers.</p>
 <p>Active time includes the full planned visits, even if a real player would leave early. Longest gaps include the beginning and end of each visit and exclude absences. Ready choices are time-weighted. Milestones count purchases reaching a doubling level regardless of the minimum gain.</p>
 </details>
-<h2>Trial projection · 90 days</h2>
+<h2>Trial projection · <span id="horizon"></span> days</h2>
 <section id="stats" aria-live="polite"></section>
 <h2>Unlock timing and income share</h2>
 <table><thead><tr><th>Factory</th><th>At build</th><th>Normal</th><th id="clock">Test</th></tr></thead><tbody id="times"></tbody></table>
@@ -52,22 +55,28 @@ a{color:#91e2ea}option{background:#15212b}.windows{display:grid;grid-template-co
 <table><thead><tr><th>Factory</th><th>Level</th><th>Prestige</th><th style="width:30%"></th><th>Share</th></tr></thead><tbody id="mix"></tbody></table>
 <details open><summary>How to read this simulation</summary>
 <p>Times are elapsed from a fresh start. Day snapshots follow the last visit of that day. Visits are spread over 16 waking hours. The first lasts 30 minutes, later visits 10 minutes. Each absence earns up to eight hours of income. The test clock divides all times, including visits and absences, by the selected speed. It is a projection for comparing runs, not an in-game setting.</p>
-<p>The buyer compares payback for one level and the next milestone, then buys toward the best option. Purchases take effect immediately with a short delay before the next order. Power is expanded in blocks of 25 as needed. Fleet spending is a fixed fraction of gross production. Battles, exotic matter gates, real ship orders and construction queues are outside this first model.</p>
-<p>A new factory starts with 15 production units and gains one per level. Output doubles at levels 10, 25, 50, 100 and 250. Tier base output grows 50× and cost per unit grows 4× per tier. Standard prices grow by 6.5% per level. For factories 2–8, the discount falls linearly from 90% at level 2 to zero at level 25. The first build costs 15 base units. Power costs are unchanged. After factory eight opens, each level-250 factory can begin its next cycle while retaining previous output. Prestige prices and output are experimental.</p></details>
+<p id="classic1">The buyer compares payback for one level and the next milestone, then buys toward the best option. Purchases take effect immediately with a short delay before the next order. Power is expanded in blocks of 25 as needed. Fleet spending is a fixed fraction of gross production. Battles, exotic matter gates, real ship orders and construction queues are outside this first model.</p>
+<p id="classic2">A new factory starts with 15 production units and gains one per level. Output doubles at levels 10, 25, 50, 100 and 250. Tier base output grows 50× and cost per unit grows 4× per tier. Standard prices grow by 6.5% per level. For factories 2–8, the discount falls linearly from 90% at level 2 to zero at level 25. The first build costs 15 base units. Power costs are unchanged. After factory eight opens, each level-250 factory can begin its next cycle while retaining previous output. Prestige prices and output are experimental.</p></details>
+<script src="levels.js"></script>
 <script>
-function simulate({policy="roi",mode="base",tier=2,threshold=.01,hours=4,drain=.2,days=30,growth=1.065,step=4,scale=50,prestige=true}={}){
+
+function simulate({limit=1000,policy="roi",mode="base",tier=2,threshold=.01,hours=4,drain=.2,days=30,growth=1.065,step=4,scale=50,prestige=true}={}){
   const level=Array(8).fill(0), opened=[0], events=[], snapshots=[];
   level[0]=1;
   let cash=0, time=0, capacity=25, load=1, rate=75, last=0;
-  const milestones=[10,25,50,100,250];
-  const toNext=n=>milestones.find(m=>m>n%250)-n%250;
+  const trial=mode==="levels"?levelCurve(limit):null;
+  const cap=trial?limit:250;
+  const milestones=trial?.milestones??[10,25,50,100,250];
+  const toNext=n=>milestones.find(m=>m>n%cap)-n%cap;
   function output(i,n){
+    if(trial)return trial.output(i,n);
     if(!n)return 0;
     const p=Math.floor((n-1)/250), l=n-p*250;
     const base=5*scale**i, jump=scale**8;
     return base*((250+14)*32*(jump**p-1)/(jump-1)+jump**p*(l+14)*2**milestones.filter(m=>m<=l).length);
   }
   function quote(i,count){
+    if(trial)return trial.quote(level,i,count);
     const n=level[i], p=Math.floor(n/250);
     const seconds=p ? step**7*1.3**(i+1)*2**(p-1) : step**i;
     const unit=5*scale**(i+8*p)*10*seconds;
@@ -94,8 +103,9 @@ function simulate({policy="roi",mode="base",tier=2,threshold=.01,hours=4,drain=.
     const options=[];
     for(let i=0;i<8;i++){
       const n=level[i];
-      if((!prestige || opened.length<8) && n>=250)continue;
-      const counts=!n||n%250===0?[1]:new Set([1,toNext(n)]);
+      if((!prestige || opened.length<8) && n>=cap)continue;
+      if(trial&&!n&&i&&level[i-1]<trial.gates[i-1])break;
+      const counts=!n||n%cap===0?[1]:trial?trial.counts(i,level,rate):new Set([1,toNext(n)]);
       for(const count of counts)options.push(quote(i,count));
       if(!n)break;
     }
@@ -137,20 +147,20 @@ function simulate({policy="roi",mode="base",tier=2,threshold=.01,hours=4,drain=.
         const wait=Math.max(0,(cost-cash)/(rate*(1-drain)));
         if(time+wait>close)break;
         observe(v,wait);
-        if(gain>=rate*threshold){
+        if(gain>=rate*threshold){v.streak=0;
           v.actions++;
           v.gap=Math.max(v.gap,time+wait-v.lastAction);
           v.lastAction=time+wait;
         }
-        if(milestones.includes((level[i]+count-1)%250+1))v.milestones++;
+        if(milestones.includes((level[i]+count-1)%cap+1))v.milestones++;
         cash=Math.max(0,cash+wait*rate*(1-drain)-cost);
         time+=wait;
         if(!level[i])opened.push(time);
-        const reset=level[i]>0 && level[i]%250===0;
+        const reset=level[i]>0 && level[i]%cap===0;
         level[i]+=count;
         load+=watts; capacity+=25*plants; rate+=gain;
         events.push({share:output(i,level[i])/rate,time,i,reset,rate,level:level[i],cost,plants});
-        const delay=Math.min(close-time,5+.1*((level[i]-1)%250)+.5*(count-1));
+        const delay=Math.min(close-time,Math.min(25,5+.1*((level[i]-1)%cap)+.5*(count-1)));
         observe(v,delay);
         cash+=delay*rate*(1-drain);time+=delay;
         next=best();
@@ -173,13 +183,28 @@ function duration(t){
   return s>=86400?Math.floor(s/86400)+'d '+Math.floor(s/3600)%24+'h':Math.floor(s/3600)+'h '+Math.floor(s/60)%60+'m';
 }
 function draw(){
-  const speed=+el('speed').value, day=+el('snapshot').value;
+  let speed=+el('speed').value, day=+el('snapshot').value;
   const config={hours:+el('hours').value,drain:+el('drain').value,prestige:el('prestige').value==='On',days:90,threshold:+el('threshold').value,policy:el('policy').value};
   const mode=el('mode').value,tier=+el('tier').value;
-  const before=simulate(config),after=simulate({...config,mode,tier});
+  const extended=mode==='levels',limit=extended?+el('limit').value:250;
+  el('capRow').hidden=!extended;
+  for(const id of ['tierRow','classic1','classic2'])el(id).hidden=extended;
+  config.days=extended?14:90;
+  el('horizon').textContent=config.days;
+  for(const opt of el('snapshot').options)opt.disabled=+opt.value>config.days;
+  if(day>config.days){day=config.days;el('snapshot').value=day}
+  const before=simulate(config),after=simulate({...config,mode,tier,limit});
   const {opened,events,snapshots}=after;
   el('try').href='playtest.html?mode='+mode+'&tier='+tier;
   el('definition').textContent='v0.6 multiplies base cost per unit of output by 4 per tier. The trial uses '+tier+'× '+(mode==='flat'?'for builds and all first-cycle levels.':'at level 2, fading back to 4× by level 25. Build prices stay fixed.')+' Output and milestones stay identical. The test clock only scales the projection below.';
+  if(extended){
+    el('try').href='playtest.html?mode=levels&limit='+limit;
+    el('definition').textContent='Trial · +2% per level, with doubling milestones up to '+limit+'. The next factories open for purchase at levels '+levelCurve(limit).gates.slice(0,7).join(', ')+' of the preceding factory. Levels cost 10–55 seconds of that factory’s own production. Builds cost 60 seconds of the preceding factory’s output at the unlock level. No power charge. The test clock scales projected times only.';
+  }
+  el('manual').href=el('try').href;
+  const trialWeek=after.visits.filter(v=>v.day<7);
+  const longest=Math.max(...trialWeek.map(v=>v.gap));
+  el('goal').innerHTML=[['Longest useful gap',duration(longest)],['Visits over 2 min',trialWeek.filter(v=>v.gap>120.0001).length+' / '+trialWeek.length],['Factory 8',duration(opened[7])]].map(([label,value])=>'<article><small>'+label+'</small><strong>'+value+'</strong></article>').join('');
   function summary(run){
     const week=run.visits.filter(v=>v.day<7);
     const sum=(a,key)=>a.reduce((n,v)=>n+v[key],0);
@@ -200,11 +225,11 @@ function draw(){
   el('stats').innerHTML=[['Factory 8',opened[7]],['At '+speed+'×',opened[7]/speed],['First prestige',first?.time]].map(([title,t])=>'<article><small>'+title+'</small><strong>'+duration(t)+'</strong></article>').join('');
   el('clock').textContent=speed+'× test';
   el('times').innerHTML=opened.map((t,i)=>'<tr><td>F'+(i+1)+'</td><td>'+Math.round(100*(events.find(e=>e.i===i&&e.level===1)?.share??1))+'%</td><td>'+duration(t)+'</td><td>'+duration(t/speed)+'</td></tr>').join('');
-  el('rate').textContent='Day '+day+' · '+snap.rate.toLocaleString('en-US')+' resources/s · Power '+snap.load+' / '+snap.capacity;
-  el('mix').innerHTML=snap.level.map((n,i)=>'<tr><td>F'+(i+1)+'</td><td>'+(n?(n-1)%250+1:'—')+'</td><td>'+Math.max(0,Math.floor((n-1)/250))+'</td><td><i style="width:'+100*snap.shares[i]+'%"></i></td><td>'+(100*snap.shares[i]).toFixed(1)+'%</td></tr>').join('');
+  el('rate').textContent='Day '+day+' · '+snap.rate.toPrecision(4)+' resources/s'+(extended?'':' · Power '+snap.load+' / '+snap.capacity);
+  el('mix').innerHTML=snap.level.map((n,i)=>'<tr><td>F'+(i+1)+'</td><td>'+(n?(n-1)%250+1:'—')+'</td><td>'+Math.max(0,Math.floor((n-1)/limit))+'</td><td><i style="width:'+100*snap.shares[i]+'%"></i></td><td>'+(100*snap.shares[i]).toFixed(1)+'%</td></tr>').join('');
 }
 for(const [k,v] of new URLSearchParams(location.search)){
-  if(['mode','tier'].includes(k)&&Array.from(el(k).options).some(o=>o.value===v))el(k).value=v;
+  if(['mode','tier','limit'].includes(k)&&Array.from(el(k).options).some(o=>o.value===v))el(k).value=v;
 }
 document.addEventListener('change',draw);
 draw();

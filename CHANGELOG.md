@@ -41,3 +41,6 @@ Replaced regular 25-level bonuses with milestones at 10, 25, 50, 100 and 250. In
 
 ## Experimental pacing comparison
 Added tools/pacing.html and isolated manual trial prices. Five visits per day, a 20% reserve, a 1% minimum gain and the payback buyer produce 14 quiet visits out of 35 on both v0.6 and the 2× early upgrade trial. Applying 2× throughout the first cycle brings factory eight forward to about 12 hours. No changes to the game.
+
+### Extended levels in the pacing simulator
+Added shared experimental pricing in tools/levels.js and separate manual saves per level cap. The 1,000-level trial opens factory eight around day seven at five visits per day with a 20% reserve. The longest useful gap was 100 seconds for the default buyer. Run node tests/pacing.js to check milestone prices and 40 first-week scenarios at the 1% threshold.
