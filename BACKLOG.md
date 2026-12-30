@@ -2,6 +2,7 @@
 
 ## v0.5 playtest feedback
 
+- [ ] Keep the base and black hole visible across all tabs in portrait mode. Make only the lower panel scroll so players can reach all controls without moving the scene offscreen.
 - [ ] Move the round launch control down to the middle of the status line between “Fabricator idle” and the docked vessel count.
 - [ ] Make the resource bar background slightly transparent while keeping the counters readable.
 - [ ] Allow players to cancel queued fleet production.
