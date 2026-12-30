@@ -16,8 +16,11 @@ nav{margin:13px 0}nav button{flex:1;padding:6px}button.on,.safe{color:#92ead9;ba
 meter{display:block;width:100%;height:10px;accent-color:#71debc}.line{padding:7px 0;border-bottom:1px solid #273543;font-size:14px}
 label{display:block;color:#aabcca;margin-top:8px;font-size:13px}label select{width:100%;margin-top:4px}
 #notice{color:#ffc082}#notice:not(:empty){padding:10px 0}b{font-weight:650}
+blockquote{border-left:2px solid #d29970;padding-left:12px;color:#f4dbbb;font:italic 17px/1.5 Georgia,serif;margin:10px 0}
+.track{height:6px;background:#273641;margin:8px 0}.track div{height:100%;background:#ffab73}
+section h2{margin:5px 0}body{overflow-wrap:anywhere}
 </style></head>
-<body><header><b>EDGE OF ABYSS</b><span>EXPEDITION LAB / 01</span></header>
+<body><header><b>EDGE OF ABYSS</b><span>EXPEDITION LAB / 02</span></header>
 <div id="notice" role="status"></div><main id="main"></main>
 <script>
 // Fixed prices by factory and level. Costs never inspect the player's bank or total income.
@@ -61,17 +64,47 @@ function levelCurve(limit=1000){
   }
   return {counts,limit,gates,milestones,toNext,output,quote};
 }
-const curve=levelCurve(), key='eoa_expedition_lab_01', el=id=>document.getElementById(id)
-const types=['Force','Agility','Field'], slots=['Weapon','Plating','Engine','Utility']
+const deep=new URLSearchParams(location.search).has('deep')
+const curve=levelCurve(), key='eoa_expedition_lab_02'+(deep?'_deep':''), el=id=>document.getElementById(id)
+const types=['Radiation','Gravity','Anomaly'], slots=['Shield','Field','Ward','Hold']
 const rarity=['Common','Uncommon','Rare','Epic','Legendary']
-const names=['Railgun','Armour','Drive','Cargo rack']
-const hulls=[['Kestrel','Destroyer',0,4,1.14],['Wisp','Interceptor',1,5,1],['Oracle','Researcher',2,6,.92],['Atlas','Freighter',0,14,.63],['Halo','Guardian',2,5,1.2]]
+const names=[
+ ['Lead weave','Ceramic veil','Solar mantle','Ash screen','Skin of the Sun'],
+ ['Tidal brace','Inertia web','Gravitic anchor','Causality lock','The Still Point'],
+ ['Votive seal','Prayer wheel','Choir chamber','Reliquary','Saint’s Rib'],
+ ['Cargo rack','Vacuum crate','Stasis vault','Folded hold','The Infinite Ark']
+]
+// Base protection in each channel. Specialists also project cover to other ships.
+const hulls=[
+ ['Kestrel','Bulwark',[42,8,0],4,0],
+ ['Wisp','Pathfinder',[18,20,10],5,-1],
+ ['Oracle','Anchor',[6,45,0],6,1],
+ ['Atlas','Ark',[0,0,0],14,-1],
+ ['Halo','Sanctuary',[8,8,50],5,2]
+]
+const captains=['Reyes','Okafor','Venn','Chen','Ilyin']
+const regions=['Accretion Zone','Tidal Frontier','Photon Graveyard','The Silent Expanse','The Inverted Deep','The Unlit Cathedral']
+const region=d=>[6,11,21,36,51].filter(n=>d>=n).length
+const gates=[
+ {d:3,mine:31,xm:12,hours:2,relic:'Split prism'},
+ {d:10,mine:101,xm:36,hours:6,relic:'Massless keel'},
+ {d:21,mine:211,xm:80,hours:12,relic:'Choir key'},
+ {d:36,mine:361,xm:160,hours:24,relic:'Fifth seal'}
+]
 const rand=n=>Math.floor(Math.random()*n), fmt=n=>new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:2}).format(n)
-const gear=(slot,type,tier,depth)=>({slot,type,tier,depth})
+const gear=(slot,tier,depth)=>({slot,tier,depth})
 function fresh(){
- return {bank:9000,xm:0,mine:1,tech:0,gate:1,depth:1,front:1,party:[0],run:null,log:[],lost:0,wipes:0,returns:0,
- store:[gear(0,1,1,1),gear(1,2,1,1),gear(3,0,0,1)],
- ships:hulls.map((h,i)=>({hp:100,rank:1,owned:i<3,kit:[gear(0,h[2],i?0:2,1),gear(1,h[2],0,1),null,null]}))}
+ const state={bank:9000,xm:0,mine:1,tech:0,gate:1,depth:1,front:1,party:[0],run:null,log:[],lost:0,wipes:0,returns:0,
+ store:[gear(1,1,1),gear(2,1,1),gear(3,0,1)],
+ ships:hulls.map((h,i)=>({hp:100,rank:1,owned:i<3,kit:[gear(0,i?0:2,1),gear(1,0,1),null,null]}))}
+ if(deep){
+  Object.assign(state,{mine:131,bank:curve.output(0,131)*1200,gate:3,front:14,depth:14,party:[1,2,4]})
+  for(const h of state.ships){
+   h.owned=true;h.rank=14
+   h.kit=[gear(0,1,10),gear(1,1,10),gear(2,2,11),null]
+  }
+ }
+ return state
 }
 let s=fresh(),tab=0,volatile=false
 try{s=JSON.parse(localStorage.getItem(key))||s}catch{volatile=true}
@@ -81,74 +114,136 @@ const income=()=>curve.output(0,s.mine)*1.5**s.tech
 // Fixed depth prices use ten mining levels per stratum, independent of the player's balance.
 const unit=d=>curve.output(0,1+(d-1)*10)
 const fee=d=>Math.round(12*unit(d)), rankCost=i=>Math.round(40*unit(ship(i).rank))
-const repair=i=>Math.ceil((100-ship(i).hp)*(ship(i).hp ? .18 : .45)*unit(ship(i).rank))
-const gateCost=()=>Math.round(90*unit(2*s.gate-1))
+// Interpolate repair time against the undamaged rank's reference output.
+function repair(i){
+ const h=ship(i),wear=100-h.hp
+ const points=[[0,0],[10,30],[25,120],[50,600],[75,1800],[100,5400]]
+ for(let j=1;j<points.length;j++){
+  const [x,a]=points[j-1],[y,b]=points[j]
+  if(wear<=y)return Math.ceil(unit(h.rank)*(a+(wear-x)*(b-a)/(y-x)))
+ }
+}
+const nextGate=()=>gates[s.gate-1]
+const gateCost=g=>Math.ceil(3600*g.hours*curve.output(0,g.mine))
+const canExpand=g=>g&&s.front>g.d&&s.mine>=g.mine&&s.xm>=g.xm&&affordable(gateCost(g))
+function expand(){
+ const g=nextGate()
+ if(!canExpand(g))return
+ s.bank-=gateCost(g);s.xm-=g.xm;s.gate++;draw()
+}
 const mineCost=()=>Math.ceil(curve.quote([s.mine],0,10).cost)
 const bonus=g=>g?g.slot===3?2+g.tier:10+g.depth*2+g.tier*8:0
 function item(g){
  if(!g)return 'Empty'
- const type=g.slot<2?types[g.type]+' ':''
- return rarity[g.tier]+' '+type+names[g.slot]+' +'+bonus(g)+(g.slot===3?'':'%')+
+ return rarity[g.tier]+' '+names[g.slot][g.tier]+' +'+bonus(g)+' '+(types[g.slot]||'cargo')+
  (g.tier===4?' · lifeline':g.tier===3?' · repair':'')
 }
 const paint=g=>'<span class="r'+g.tier+'">'+item(g)+'</span>'
 const cap=i=>hulls[i][3]+bonus(ship(i).kit[3])
 const capacity=()=>alive().reduce((n,i)=>n+cap(i),0)
 const used=()=>s.run.cargo.reduce((n,c)=>n+c.mass,0)
-const affinity=(a,b)=>[1,1.65,.64][(b-a+3)%3]
-function power(i,attack,defence){
- const [w,p,e]=ship(i).kit, base=hulls[i][2]
- const offence=(1+bonus(w)/100)*affinity(w?.type??base,defence)
- const armour=(1+bonus(p)/100)/affinity(attack,p?.type??base)
- return hulls[i][4]*1.24**(ship(i).rank-1)*Math.sqrt(offence*armour)*(1+bonus(e)/100)
+function protection(i,t,team=alive()){
+ const escort=team.some(j=>j!==i&&hulls[j][4]===t)
+ return hulls[i][2][t]+bonus(ship(i).kit[t])+(escort?28:0)
 }
+// Each observation has a plausible hazard and a crew response at several levels of strain.
+const phenomena=[
+ [
+  ['Peripheral drift','Metal filings trace a slow arc past the bow.','We collected the filings with a magnet. The dosimeters are back within tolerance.'],
+  ['Solar wake','The dust ahead burns white along a narrow seam.','We rotated the ship to spread the dose. The paint has blistered on the dark side.'],
+  ['Afterglow','A dead beacon illuminates the crew quarters.','We shut the plates over every port. Our shadows stayed on the wall.']
+ ],[
+  ['Lagrange shelf','A line of stones hangs motionless above the disc.','We matched the shelf’s drift. The strain gauges held.'],
+  ['Tidal well','The tow line falls taut before the winch turns.','We cut the line. The severed end kept pulling for nine minutes.'],
+  ['Folded horizon','The same star rises on both sides of the ship.','We measured the corridor twice. The surgeon has moved the bunks closer together.']
+ ],[
+  ['Quiet interval','The carrier wave falls silent between breaths.','We held our breath. Something on the other end waited with us.'],
+  ['Unlisted vessel','A second crew reads out our hull number.','We answered the hail. We have agreed not to tell the families whose voices we heard.'],
+  ['Ninth bell','The ward seals hum in an empty compartment.','We knelt before the hatch. The knocking stopped when we said the missing name.']
+ ]
+]
+const darkReports=[
+ ['The film came back black. In the emulsion we found an image of the inside of the captain’s eye.','We have sewn the shutters closed. The light still finds us when we dream.'],
+ ['The scales read zero. It took six of us to lift the book from the deck.','We prayed for the weight of our bodies. Only some of us were answered.'],
+ ['The watches disagree by a day. Both shifts remember burying the other.','We no longer count the voices in the hymn. The extra part is keeping us alive.']
+]
 function routes(){
- const r=s.run,a=rand(3)
- r.options=[0,1].map(j=>({attack:(a+j+1)%3,defence:rand(3),rich:!!j,scanned:false}))
+ const r=s.run,n=r.d>=11?3:2,a=rand(n)
+ r.options=[0,1].map(j=>{
+  const t=deep&&r.d===14&&r.step===0?(j?2:a%2):(a+j+rand(n-1)*j)%n
+  const variant=j?1+rand(2):rand(2)
+  const hidden=r.d>=11?rand(3):rand(2)
+  return {t,variant,hidden,rich:!!j,scanned:false,shift:r.exposure>=50&&rand(2)===0}
+ })
 }
 function launch(){
  s.bank-=fee(s.depth)
- s.run={d:s.depth,step:0,cargo:[],scans:1+Number(s.party.includes(2)),spent:[],report:[],losses:[],cleared:0}
+ s.run={d:s.depth,step:0,cargo:[],scans:1+Number(s.party.includes(1)),spent:[],report:[],journal:[],losses:[],cleared:0,exposure:0}
  routes()
 }
-function damage(i,o,defence){
- const r=s.run, team=alive()
- const cover=team.reduce((n,j)=>n+power(j,o.attack,defence),0)/team.length
- return (o.rich?42:29)*1.24**(r.d-1)*[1,1.16,1.48][r.step]/
- (Math.sqrt(team.length)*Math.sqrt(cover*power(i,o.attack,defence)))
+const strain=o=>(o.rich?23:12)+(o.t===2?6:0)+s.run.step*2
+function damage(i,o,secondary){
+ const r=s.run
+ const scale=1.24**(r.d-ship(i).rank)
+ const stress=1+.17*Math.floor(r.exposure/25)
+ const load=(o.rich?44:29)*scale*stress*[1,1.12,1.32][r.step]
+ return load*(.72/(1+protection(i,o.t)/100)+.28/(1+protection(i,secondary)/100))
+}
+function entry(o){
+ const r=s.run,scene=phenomena[o.t][o.variant]
+ const intensity=Math.max(Math.floor((r.exposure+strain(o))/25),Math.floor(region(r.d)/2))
+ const voice=r.d<6&&intensity===0?['The dosimeter agrees with the forecast. We have logged the sample and sealed the bay.','The engineers checked the keel for stress fractures. The crew are clear to leave their restraints.'][o.t]:intensity>=2?darkReports[o.t][intensity>=3||r.d>=36?1:0]:scene[2]
+ return 'D'+r.d+' · '+scene[0]+' · Capt. '+captains[alive()[0]]+'<blockquote>“'+voice+'”</blockquote>'
 }
 function drop(o){
  const r=s.run,roll=Math.random()+.09*o.rich+.055*r.step
  const tier=roll>1.14?4:roll>1.03?3:roll>.84?2:roll>.48?1:0
  r.cargo.push({mass:2,res:Math.round(unit(r.d)*(o.rich?60:30)*(1+.3*r.step))})
  if(o.rich||r.step===2||Math.random()<.45)r.cargo.push({mass:1,xm:o.rich?2:1})
- if(o.rich||r.step===2||Math.random()<.52)r.cargo.push({mass:1,g:gear(rand(4),rand(3),tier,r.d)})
+ if(o.rich||r.step===2||Math.random()<.52)r.cargo.push({mass:1,g:gear(rand(4),tier,r.d)})
 }
-function fight(j){
+function cross(j){
  const r=s.run,o=r.options[j]
- r.report=['Enemy used '+types[o.attack]+' against your ships and defended with '+types[o.defence]+'.']
- // Roll the entire volley before removing ships from the formation.
- const hits=alive().map(i=>[i,Math.ceil(damage(i,o,o.defence)*(.72+Math.random()*.56))])
+ if(used()>capacity())return
+ const catastrophe=r.exposure+strain(o)>=100
+ if(catastrophe&&!confirm('Exposure will reach 100%. All ships will be disabled and cargo lost. Continue?'))return
+ const note=entry(o)
+ r.journal.push(note)
+ r.report=[note,types[o.t]+' / '+types[o.hidden]]
+ // Every vessel faces the same event with its own protection.
+ const hits=alive().map(i=>[i,Math.ceil(damage(i,o,o.hidden)*(.72+Math.random()*.56))])
+ r.exposure=Math.min(100,r.exposure+strain(o))
+ if(catastrophe)r.report.push('Carrier signal lost. No ship answered the recall.')
  for(const [i,hit] of hits){
   const h=ship(i)
-  h.hp=Math.max(0,h.hp-hit)
-  r.report.push(nameOf(i)+' −'+hit+' hull')
-  if(!h.hp&&h.kit.some(g=>g?.tier===4)&&!r.spent.includes(i)){
+  h.hp=catastrophe?0:Math.max(0,h.hp-hit)
+  if(!catastrophe)r.report.push(nameOf(i)+' −'+hit+' hull')
+  if(!h.hp&&!catastrophe&&h.kit.some(g=>g?.tier===4)&&!r.spent.includes(i)){
    r.spent.push(i);h.hp=25;r.report.push('Lifeline triggered · 25 hull')
   }else if(!h.hp){
-   const fitted=h.kit.filter(Boolean)
-   if(fitted.length){
-    const g=fitted[rand(fitted.length)]
-    h.kit[g.slot]=null;s.lost++
-    r.losses.push(nameOf(i)+' lost '+item(g))
-   }
+   loseGear(i)
    r.report.push(nameOf(i)+' disabled')
-  }else if(h.kit.some(g=>g?.tier===3)){h.hp=Math.min(100,h.hp+6);r.report.push('Auto-repair +6')}
+  }else{
+   if(h.kit.some(g=>g?.tier===3)){h.hp=Math.min(100,h.hp+6);r.report.push('Emergency repairs +6')}
+   if(r.exposure>=75&&rand(5)===0)loseGear(i)
+  }
  }
  if(!alive().length)return finish(false)
  drop(o)
- if(++r.step===3){r.cleared=r.d++;r.step=0;r.report.push('Guardian defeated. Extract to chart depth '+r.d+'.')}
+ if(++r.step===3){
+  r.cleared=r.d++;r.step=0
+  r.report.push('Survey complete. Extract to chart depth '+r.d+'.')
+  const g=gates.find(g=>g.d===r.cleared&&s.front<=g.d)
+  if(g)r.report.push('Discovery · '+g.relic+' — extract to secure the pattern.')
+ }
  routes()
+}
+function loseGear(i){
+ const h=ship(i), fitted=h.kit.filter(Boolean)
+ if(!fitted.length)return
+ const g=fitted[rand(fitted.length)]
+ h.kit[g.slot]=null;s.lost++
+ s.run.losses.push(nameOf(i)+' lost '+item(g))
 }
 const cargoText=c=>c.g?paint(c.g):c.res?fmt(c.res)+' resources':c.xm+' exotic matter'
 function finish(ok){
@@ -161,14 +256,14 @@ function finish(ok){
   }
   s.front=Math.max(s.front,r.cleared+1);s.returns++
  }else s.wipes++
- s.log.unshift({ok,d:r.d,step:r.step,report:r.report,losses:r.losses,cargo:r.cargo,cleared:r.cleared})
+ s.log.unshift({ok,d:r.d,step:r.step,report:r.report,journal:r.journal.slice(0,-1),exposure:r.exposure,losses:r.losses,cargo:r.cargo,cleared:r.cleared})
  s.log.length=Math.min(12,s.log.length)
  s.run=null;tab=3
 }
 const btn=(label,action,disabled=false,cls='')=>`<button class="${cls}" onclick="${action}" ${disabled?'disabled':''}>${label}</button>`
 const row=(a,b)=>`<div class="row">${a}${b}</div>`
 const panel=(body,cls='')=>`<section class="${cls}">${body}</section>`
-const rule='<p>Force beats Agility · Agility beats Field · Field beats Force</p>'
+const rule='<p>The Pathfinder adds a scan. Bulwark, Anchor and Sanctuary extend radiation, gravity and anomaly protection to their companions.</p>'
 const warning='<p class="loss">At zero hull, a ship permanently loses one random fitted item. A wipe also loses all cargo and uncharted progress.</p>'
 let nextPrice=Infinity
 function affordable(n){
@@ -176,8 +271,11 @@ function affordable(n){
  return n<=s.bank
 }
 function vessel(i){
- const h=ship(i),[name,role,t]=hulls[i], [w,p]=h.kit
- return `<b>${name} · ${role} ${h.rank}</b><p>${types[w?.type??t]} attack / ${types[p?.type??t]} defence · ${cap(i)} cargo</p>`
+ const [name,role]=hulls[i]
+ return '<b>'+name+' · '+role+' '+ship(i).rank+'</b><p>Capt. '+captains[i]+' · '+cap(i)+' cargo</p>'+ratings(i)
+}
+function ratings(i){
+ return '<small>'+types.map((t,k)=>t+' '+protection(i,k,s.party.includes(i)&&ship(i).hp?alive():[])).join(' · ')+'</small>'
 }
 function health(i){
  const hp=ship(i).hp
@@ -186,8 +284,8 @@ function health(i){
 function dock(){
  const cost=fee(s.depth),ready=alive().length===s.party.length&&alive().length>0
  const bill=s.party.reduce((n,i)=>n+repair(i),0)
- return '<h1>Launch gate</h1>'+row(`<b>Depth ${s.depth} / ${s.front}</b>`,btn('−','s.depth--;draw()',s.depth===1)+btn('+','s.depth++;draw()',s.depth===s.front))+
- '<p>Survive three encounters and extract to unlock the next depth. You can leave after any encounter.</p>'+
+ return '<h1>Launch gate</h1>'+ (deep?'<small>PHOTON GRAVEYARD · SEPARATE TRIAL</small>':'')+row(`<b>Depth ${s.depth} / ${s.front}</b>`,btn('−','s.depth--;draw()',s.depth===1)+btn('+','s.depth++;draw()',s.depth===s.front))+
+ '<p>'+regions[region(s.depth)]+' · Survey three passages and extract to chart the next depth. You can return early with cargo. Repairs grow steeply with damage.</p>'+
  row(`<small>PARTY ${s.party.length} / ${s.gate} · HOLD ${capacity()}</small>`,bill?btn('Repair party · '+fmt(bill),'repairParty()',!affordable(bill)):'')+
  hulls.map((_,i)=>{
   const h=ship(i),on=s.party.includes(i)
@@ -212,7 +310,7 @@ function fit(i,k,v){
  draw()
 }
 function hangar(){
- return '<h1>Hangar</h1><p>Unequip to secure gear in storage. Empty slots use the ship’s basic systems. Weapons and plating set your combat types. Engines reduce damage and racks add cargo.</p>'+rule+
+ return '<h1>Hangar</h1><p>Unequip to secure gear in storage. Empty slots use the ship’s basic systems. Fit shielding, field stabilisers, sacred wards and cargo racks. Higher resistance reduces hull damage. Rank offsets one depth of pressure.</p>'+rule+
  '<p>Epic gear repairs 6 hull after a surviving hit. Legendary gear prevents one disable per ship per trip.</p>'+
  hulls.map((_,i)=>{
   const h=ship(i),cost=rankCost(i),bill=repair(i),price=unit(i-1)*65
@@ -227,38 +325,58 @@ function hangar(){
  }).join('')+panel('<h2>Secure storage</h2>'+(s.store.map(g=>'<p>'+paint(g)+'</p>').join('')||'<p>Empty</p>'))
 }
 function industry(){
- const gate=gateCost(),mine=mineCost(),xm=3*(s.tech+1)
- return '<h1>Industry</h1><p>This trial uses one mine from the game’s economy. Each depth is priced against ten more mining levels. Enemy strength rises 24% per depth, independent of your party.</p>'+
+ const mine=mineCost(),xm=3*(s.tech+1)
+ return '<h1>Industry</h1><p>This trial uses one mine from the game’s economy. Each depth is priced against ten more mining levels. Environmental pressure rises 24% per depth. The mine stands in for factory progression in this trial.</p>'+
  panel('<h2>Mining facility · Lv '+s.mine+'</h2><p>Next ten levels bring production to '+fmt(curve.output(0,s.mine+10)*1.5**s.tech)+'/s</p>'+
  btn('Buy 10 levels · '+fmt(mine),'s.bank-='+mine+';s.mine+=10;draw()',!affordable(mine)))+
- panel('<h2>Gate · '+s.gate+' / 5</h2><p>Every active ship shares incoming fire. A freighter carries more but reduces average combat power.</p>'+
- (s.gate<5?btn('Add a berth · '+fmt(gate),'s.bank-='+gate+';s.gate++;draw()',!affordable(gate)):'All berths open'))+
+ gatePanel()+
  panel('<h2>Exotic refining · '+s.tech+'</h2><p>Permanent ×1.5 mine output per upgrade</p>'+btn('Research · '+xm+' matter','s.xm-='+xm+';s.tech++;draw()',s.xm<xm))
 }
+function gatePanel(){
+ const g=nextGate()
+ if(!g)return panel('All five lanes open')
+ return panel('<small>GATE ENGINEERING</small><h2>Lane '+(s.gate+1)+' / 5</h2>'+
+ '<p>'+(s.front>g.d?'✓ Secured':'Survey depth '+g.d+' and extract')+' · '+g.relic+'</p>'+
+ '<p>Mine '+s.mine+' / '+g.mine+' · Matter '+s.xm+' / '+g.xm+'</p>'+
+ btn('Construct lane · '+fmt(gateCost(g)),'expand()',!canExpand(g))+
+ '<p>Equivalent to '+g.hours+' h at mine level '+g.mine+' before research.</p>')
+}
 function option(o,j){
- const r=s.run,defences=o.scanned?[o.defence]:[0,1,2]
+ const r=s.run,scene=phenomena[o.t][o.variant],next=r.exposure+strain(o)
+ const readings=o.scanned?[o.hidden]:r.d>=11?[0,1,2]:[0,1]
  const risks=alive().map(i=>{
-  const values=defences.map(d=>damage(i,o,d))
+  const values=readings.map(d=>damage(i,o,d))
   const lo=Math.ceil(Math.min(...values)*.72),hi=Math.ceil(Math.max(...values)*1.28)
   const risk=hi>=ship(i).hp
-  return `<p class="${risk?'loss':''}">${nameOf(i)} −${lo}–${hi} hull${risk?' · lethal risk':''}</p>`
- }).join('')
- return panel(row('<h2>'+(o.rich?'Vault breach':'Salvage lane')+'</h2>',o.scanned?'<small>SCANNED</small>':btn('Scan','scan('+j+')',!r.scans))+
- `<p>${types[o.attack]} attack / ${o.scanned?types[o.defence]:'unknown'} defence</p>`+risks+
- '<p>'+(o.rich?'Double resources · gear + matter guaranteed':r.step===2?'Guardian · gear + matter guaranteed':'Standard resources · possible gear and matter')+'</p>'+
- btn('Engage '+(o.rich?'vault':'patrol'),'fight('+j+');draw()',used()>capacity(),o.rich?'warn':''))
+  return '<span class="'+(risk?'loss':'')+'">'+nameOf(i)+' −'+lo+'–'+hi+(risk?' ⚠':'')+'</span>'
+ }).join(' · ')
+ const signal=o.scanned?types[o.t]+' + '+types[o.hidden]:r.exposure>=50?'Unreliable · '+types[o.shift?o.hidden:o.t]+'?':types[o.t]+' + unknown'
+ return panel(row('<small>'+(j?'HIGH RISK / RICH':'LOWER RISK / STANDARD')+'</small>','<b>+'+strain(o)+'% exposure</b>')+
+ '<h2>'+scene[0]+'</h2><p>'+scene[1]+'</p>'+
+ row('<b>'+signal+'</b>',o.scanned?'<small>VERIFIED</small>':btn('Scan','scan('+j+')',!r.scans))+
+ '<p>'+(next>=100?'<span class="loss">Total loss at 100% · extract now</span>':(r.exposure>=50&&!o.scanned?'Scan for a hull forecast':risks+' hull')+(next>=75?'<br><span class="loss">20% gear loss risk per surviving ship</span>':''))+'</p>'+
+ '<p>'+(j?'Double resources · gear + matter':r.step===2?'Survey cache · gear + matter':'Resources · possible gear and matter')+'</p>'+
+ btn(j?'Investigate':'Follow drift','cross('+j+');draw()',false,j?'warn':''))
+}
+function exposurePanel(){
+ const r=s.run
+ const state=['Stable','Rising hull stress','Unreliable sensors','Equipment at risk'][Math.floor(r.exposure/25)]
+ return '<small>'+regions[region(r.d)].toUpperCase()+' / '+(r.step+1)+' OF 3</small>'+
+ row('<b>Exposure '+r.exposure+'%</b>','<span class="warn">'+state+'</span>')+
+ '<div class="track"><div style="width:'+r.exposure+'%"></div></div>'+
+ '<p>25% stress · 50% interference · 75% gear loss risk · 100% total loss</p>'
 }
 function scan(j){s.run.scans--;s.run.options[j].scanned=true;draw()}
 function mission(){
  const r=s.run,full=used()>capacity()
- return `<h1>Depth ${r.d} · ${['Approach','Crossing','Guardian'][r.step]}</h1>`+
+ return `<h1>Depth ${r.d} · ${['Approach','Crossing','Sounding'][r.step]}</h1>`+exposurePanel()+
  (r.report.length?panel(r.report.join('<br>')+losses(r)):'')+
- s.party.map(health).join('')+
+ s.party.map(i=>health(i)+(ship(i).hp?ratings(i):'')).join('')+
  panel(row(`<b>Cargo ${used()} / ${capacity()}</b>`,btn('Extract now','finish(true);draw()',full,'safe'))+
  (full?'<p class="loss">Over capacity. Jettison cargo to proceed.</p>':'')+
  (r.cleared?'<p>Extraction charts depth '+(r.cleared+1)+'.</p>':'')+
  r.cargo.map((c,i)=>'<div class="line">'+row('<span>'+cargoText(c)+' · '+c.mass+' space</span>',btn('Drop','discard('+i+')'))+'</div>').join(''))+
- (full?'':row('<h2>Choose a route</h2>','<small>'+r.scans+' SCANS</small>')+rule+r.options.map(option).join(''))+
+ (full?'':row('<h2>Choose a route</h2>','<small>'+r.scans+' SCANS</small>')+'<p>Scan to identify the secondary hazard and narrow hull estimates. ⚠ means possible disable.</p>'+r.options.map(option).join(''))+
  warning+s.party.filter(i=>ship(i).hp).map(i=>'<p>'+nameOf(i)+' · '+(ship(i).kit.filter(Boolean).map(paint).join(', ')||'Basic systems')+'</p>').join('')
 }
 function discard(i){s.run.cargo.splice(i,1);draw()}
@@ -267,7 +385,7 @@ function logbook(){
  return '<h1>Flight log</h1>'+row('<small>'+s.returns+' RETURNS / '+s.wipes+' WIPES / '+s.lost+' ITEMS DESTROYED</small>',btn('Gate','tab=0;draw()'))+
  (s.log.map(l=>panel('<h2 class="'+(l.ok?'':'loss')+'">'+(l.ok?'Extracted':'Party wiped')+' · Depth '+l.d+'</h2>'+
  (l.ok&&l.cleared?'<p>Charted through depth '+(l.cleared+1)+'</p>':'')+
- '<p>'+l.report.join(' · ')+'</p>'+losses(l)+'<hr>'+(l.ok?'Secured':'Lost cargo')+
+ '<small>EXPOSURE '+l.exposure+'%</small><br>'+l.report.join('<br>')+(l.journal.length?'<details><summary>Earlier transmissions</summary>'+l.journal.join('')+'</details>':'')+losses(l)+'<hr>'+(l.ok?'Secured':'Lost cargo')+
  (l.cargo.map(c=>'<p>'+cargoText(c)+'</p>').join('')||' · Empty'))).join('')||'<p>No flights yet.</p>')
 }
 function totals(){el('bank').textContent=fmt(s.bank)+' res · +'+fmt(income())+'/s · '+s.xm+' matter'}
@@ -280,11 +398,11 @@ function draw(){
  save()
  el('notice').textContent=volatile?'Storage unavailable. Progress lasts only this session.':''
  el('main').innerHTML='<p id="bank"></p>'+(s.run?mission():
- row('<small>SIMULATOR CLOCK</small>',btn('+1 min','s.bank+=60*income();draw()')+btn('+10 min','s.bank+=600*income();draw()'))+
+ row('<small>SIMULATOR CLOCK</small>',btn('+1 min','s.bank+=60*income();draw()')+btn('+10 min','s.bank+=600*income();draw()')+btn('+1 h','s.bank+=3600*income();draw()'))+
  '<nav>'+['Gate','Hangar','Industry','Log'].map((n,i)=>btn(n,'tab='+i+';draw()',false,tab===i?'on':'')).join('')+'</nav>'+
  [dock,hangar,industry,logbook][tab]())+
- '<details><summary>Trial settings</summary><p>Separate autosave. Combat resolves instantly. The mine runs while open. Advance time at base to skip waits.</p>'+
- btn('Reset trial','resetTrial()')+'</details>'
+ '<details><summary>Trial settings</summary><p>Separate Lab 02 autosave. Passages resolve instantly. Crew are narrative only. Exposure resets on return. The mine runs while open. Advance time at base to skip waits.</p>'+
+ '<p><a style="color:#88d9ce" href="'+(deep?'?start':'?deep')+'">'+(deep?'Return to the shallow trial':'Try depth 14 with a separate save')+'</a></p>'+btn('Reset trial','resetTrial()')+'</details>'
  totals()
 }
 function resetTrial(){if(confirm('Erase this simulator save and start over?')){s=fresh();tab=0;draw()}}

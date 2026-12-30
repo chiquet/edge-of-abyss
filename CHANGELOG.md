@@ -2,7 +2,12 @@
 
 This is a retrospective summary from the conversation, not an independently audited release log.
 
-## Unreleased · expedition simulator
+## Unreleased · Expedition Lab 02
+- Replaced combat with crewed exploration, protective equipment, environmental hazards, captain’s logs and rising exposure.
+- Increased repair costs and required industrial progress, exotic matter and recovered discoveries for gate lanes.
+- Added an independent depth-14 trial. Live gameplay and prior saves remain unchanged.
+
+## Expedition Lab 01
 - Added a standalone portrait text trial with automatic combat, route selection, scanning, extraction and permanent equipment loss.
 - Linked party progression to a simplified mine and exotic research. Kept the live build and its saves unchanged.
 

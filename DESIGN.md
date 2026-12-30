@@ -2,13 +2,15 @@
 
 This document distills the project discussion through prototype v0.5 (December 29, 2026). It is a handoff, not a verbatim transcript. User-approved design direction takes precedence over provisional prototype parameters and assistant suggestions.
 
-## Expedition trial · tools/expedition.html
+## Expedition Lab 02 · tools/expedition.html
 
-This standalone text trial has its own browser save. The live fleet game stays unchanged. Test a roster of five ships with one initial gate berth. Choose one of two routes, scan the hidden defence, resolve combat automatically, then extract or continue. Defeat a guardian every third encounter and return to chart the next depth. Continuing past a guardian puts that progress at risk.
+Each ship has a captain and crew. Their reports progress from instrument readings toward testimony and prayer. Crew and power are deferred as resources. No weapons or opponents appear in the trial. Compare two passages, optionally scan, then take environmental damage based on radiation, gravity and anomaly protection. Anomalies enter the hazard pool at depth 11. An active specialist adds 28 protection in its channel to companions. The Pathfinder adds a scan. The Ark carries extra cargo.
 
-The trial removes one random fitted item permanently on disable, including rare gear. Storage is safe. A disabled ship contributes no cargo space. Jettison excess cargo before continuing or extracting. A wipe loses the whole hold. Repair hulls with resources. Weapons set attack, plating sets defence, engines reduce incoming damage and utility racks add space. Epic and legendary bonuses apply once per ship per encounter and once per ship per expedition, respectively.
+Complete three passages and extract to chart a depth. Returning early saves cargo. A disabled vessel permanently loses a random fitted item and all carrying capacity. Excess cargo must be dropped. A wipe forfeits everything in the hold and any uncharted discoveries. Exposure rises on each passage. Starting at 25% pressure increases, from 50% readings can be false, and finishing at 75% or more risks gear loss even on surviving ships. Reaching 100% disables every vessel. Return resets exposure.
 
-For fast iteration the simulator resolves combat immediately and uses one mine with the embedded levelCurve. Prices reference ten mining levels per depth. Research consumes recovered exotic matter. Threat is fixed per depth and rises 24% each step. All values are provisional. Run python tests/expedition.py from the repository root.
+Repairs cost 30, 120, 600, 1800 and 5400 seconds of reference production at 90, 75, 50, 25 and zero hull. Interpolate between these points using the vessel’s rank. One mine stands in for the full economy. A depth or rank corresponds to ten mine levels. Pressure rises 24% per depth and a rank offsets one step. Gate lanes require surveys at depths 3, 10, 21 and 36, mine levels 31, 101, 211 and 361, exotic matter and a lump sum worth 2, 6, 12 and 24 hours at the corresponding reference output.
+
+The normal run and ?deep scenario have separate autosaves, independent of Lab 01 and the game. The latter starts at depth 14 with three ships and a guaranteed anomalous investigation on approach. All tuning is provisional. Run python tests/expedition.py from the repository root.
 
 ## v0.62 — station feedback
 
