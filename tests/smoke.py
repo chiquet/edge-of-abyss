@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     assert js("S.transient.id!==window.prevId")
     page.goto(old)
     # Simulate a second first launch, with only the legacy save present.
-    js("localStorage.removeItem('edgeOfAbyss_proto_06_v2'); S=fresh(); S.routine.power=1e6; deploy(); save()")
+    js("localStorage.removeItem('edgeOfAbyss_proto_061_v3'); S=fresh(); S.routine.power=1e6; deploy(); save()")
     end = js("S.op.end")
     page.goto(new)
     assert js("S.op.end") == end

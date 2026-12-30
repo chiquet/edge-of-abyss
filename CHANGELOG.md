@@ -2,6 +2,12 @@
 
 This is a retrospective summary from the conversation, not an independently audited release log.
 
+## v0.61 — extended industry progression
+- Adopted the 1,000-level trial with eight doubling milestones, revised factory unlocks, bulk purchases and 1.75× prestige.
+- Removed station power costs and payback text. Centered the launch control and highlighted affordable purchases in orange.
+- Preserved v0.4–v0.6 saves and added v0.6 migration and model parity checks. Run python tests/industry.py, python tests/smoke.py and node tests/pacing.js.
+- The default first-week simulation reaches factory eight in about seven days. All 40 tested scenarios met the two-minute target for the 1% income threshold. Timing varies with player choices.
+
 ## v0.6 — Industry and feedback
 - Integrated the eight-factory playtest, automatic power expansion, individual prestige and optional resource acceleration. Added a separate save with one-time conversion from v0.4 and v0.5.
 - Added hold-to-upgrade charging, synthesized chimes, income sparks, milestone bursts, sound toggle and reduced-motion support. Added feedback for fabrication, recon, launch, research, equipment and recovered cargo.

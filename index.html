@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#08090b"><title>Edge of Abyss — Prototype 06</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#08090b"><title>Edge of Abyss — Prototype 0.61</title><style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#08090b;--panel:#11151a;--line:#283038;--muted:#84929b;--text:#e1e7e7;--red:#e55b4e;--a:#efac59;--b:#60c6df;--c:#bca0ef} body{margin:0;background:#030405;color:var(--text);font:13px/1.35 system-ui,-apple-system,sans-serif} button{font:inherit;color:inherit;background:#172026;border:1px solid #39474d;border-radius:5px;padding:9px 11px;cursor:pointer;touch-action:manipulation} button:disabled{opacity:.38;cursor:default} button:active:not(:disabled){filter:brightness(1.4)} button.primary{background:#592721;border-color:#b75a47;color:#fff2e9;font-weight:700;letter-spacing:1px} button.small{padding:5px 9px} #app{max-width:480px;min-height:100dvh;margin:auto;background:var(--bg);position:relative;border-inline:1px solid #171c20} header{padding:12px 12px 8px;position:relative;z-index:2;background:#0b0e11} .brand{display:flex;justify-content:space-between;align-items:center;letter-spacing:3px;font-weight:700;font-size:12px;color:#f0dfd8}.brand span:last-child{font-size:9px;letter-spacing:1px;color:var(--muted)} .resources{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}.stat{background:#11171b;border:1px solid #252d31;padding:7px 8px;border-radius:5px}.stat label{font-size:9px;text-transform:uppercase;letter-spacing:1.1px;color:var(--muted);display:block}.stat strong{font-size:19px;font-weight:650;line-height:1.25;font-variant-numeric:tabular-nums}.stat small{display:block;color:#a0aeb1;font-size:10px}.scene{position:relative;height:clamp(260px,39dvh,380px);overflow:hidden;background:#030304} canvas{width:100%;height:100%;display:block}.scene-label{position:absolute;left:12px;top:10px;color:#b29791;font:10px/1.4 ui-monospace,monospace;letter-spacing:1px;pointer-events:none}.scene-label b{color:#f2a191}.scene-bottom{position:absolute;bottom:7px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;color:#9ba7ab;font:9px ui-monospace,monospace;letter-spacing:1px;pointer-events:none}.signal{color:#ef8775}.statusline{padding:7px 12px;border-block:1px solid #2a3034;background:#11161a;font-size:11px;color:#a2b0b5;min-height:30px;display:flex;align-items:center;justify-content:space-between;gap:7px}.statusline b{color:#d3e1e1;font-weight:600}.content{padding:11px 11px 78px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.sectionhead h2{margin:0;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#b2bfc2}.sectionhead small{color:var(--muted);font-size:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:10px;margin-bottom:8px}.card.selected{border-color:#a65b4b;background:#1a1819}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.row.start{align-items:start}.sub{color:var(--muted);font-size:11px}.name{font-size:13px;font-weight:650}.tag{font-size:9px;color:#c2a6a1;letter-spacing:.8px;text-transform:uppercase}.opgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}.op{width:100%;padding:9px;text-align:left;min-height:77px;background:#11151a}.op.selected{border-color:#d0755c;background:#211918}.op strong{display:block;font-size:12px;margin:3px 0}.op small{font-size:10px;color:#a7a8aa;display:block}.op .tag{font-size:9px}.bar{display:flex;height:5px;border-radius:2px;overflow:hidden;background:#2b3036;margin:6px 0;gap:1px}.shiprow{display:grid;grid-template-columns:minmax(0,1fr) 108px;align-items:center;gap:5px;padding:7px 0;border-bottom:1px solid #272e33}.shiprow:last-child{border-bottom:0}.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}.stepper{display:grid;grid-template-columns:30px 1fr 30px;gap:3px;align-items:center;text-align:center}.stepper button{padding:5px 0;min-height:29px}.stepper b{font-variant-numeric:tabular-nums}.actions{display:flex;gap:7px;margin-top:9px}.actions button{flex:1}.fleet-summary{display:flex;justify-content:space-between;margin-top:8px;color:#aeb9bd;font-size:11px}.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);z-index:10;display:grid;grid-template-columns:repeat(4,1fr);background:#0d1115f5;border-top:1px solid #343c42;padding:4px 4px max(5px,env(safe-area-inset-bottom));backdrop-filter:blur(8px)}.nav button{border:0;border-radius:0;background:transparent;color:#89999e;padding:9px 3px;font-size:10px;letter-spacing:.7px}.nav button.active{color:#f0b09a;background:#211b1b;border-top:2px solid #c36c52}.nav button span{display:block;font-size:18px;line-height:20px;letter-spacing:0;margin-bottom:3px}.progress{height:4px;background:#283238;border-radius:2px;overflow:hidden;margin-top:6px}.progress i{display:block;height:100%;background:#c87b61}.report{border-left:2px solid #b66d58}.good{color:#8fd0ae}.danger{color:#ee8b7f}.mono{font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.3px}.hint{font-size:11px;color:#91a0a7;margin:7px 0;line-height:1.4}.loot{border-left:2px solid #bca0ef}.empty{padding:14px;text-align:center;color:#829096}.pill{font-size:10px;border:1px solid #3a4448;border-radius:3px;padding:3px 5px;color:#aeb9bd}.foot{font-size:10px;color:#617077;text-align:center;margin-top:10px}.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:30;background:#29201d;border:1px solid #ab6a54;border-radius:6px;padding:10px 15px;max-width:min(420px,90vw);pointer-events:none;opacity:0;transition:opacity .2s}.toast.show{opacity:1}.overlay{position:fixed;inset:0;background:#000b;z-index:20;display:flex;justify-content:center;align-items:center;padding:20px}.modal{max-height:85dvh;overflow:auto;width:min(400px,100%);background:#13181c;border:1px solid #68504a;border-radius:9px;padding:18px}.modal h2{font-size:18px;margin:0 0 10px}.modal button{margin-top:12px;width:100%}.hidden{display:none!important}.tri{display:flex;gap:9px;flex-wrap:wrap}.tri span{font-size:10px}.tip{border:1px dashed #3a4448;padding:8px;border-radius:5px;color:#a3afb4;font-size:11px;margin-bottom:8px} @media(min-width:650px){#app{box-shadow:0 0 60px #111419} .scene{height:315px}} @media(max-height:740px){.scene{height:230px}.content{padding-top:8px}.shiprow{padding:5px 0}} .stat strong{font-size:clamp(13px,4vw,19px);overflow-wrap:anywhere}.card button{max-width:52%;white-space:normal}.card .row.start button{font-size:11px;min-width:100px}.scene{height:clamp(260px,39dvh,380px)}@media(max-height:740px){.scene{height:230px}} header{padding:6px 10px 5px}.brand{font-size:10px}.resources{grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,.65fr) minmax(0,.7fr);gap:3px;margin-top:5px}.stat{display:flex;align-items:center;gap:3px;padding:3px 4px;min-width:0;border:0;background:transparent;white-space:nowrap}.stat label{font-size:15px;line-height:1;color:#aebdc4;letter-spacing:0}.stat:nth-child(2) label{color:var(--a)}.stat:nth-child(3) label{color:var(--b)}.stat:nth-child(4) label{color:var(--c)}.stat strong{font-size:clamp(10px,3.2vw,14px);overflow-wrap:normal}.stat small{font-size:9px;overflow:hidden;text-overflow:ellipsis}.stat small[hidden]{display:none}.scene-bottom{bottom:5px;font-size:8px}.scene-bottom span{max-width:31%}.scene-bottom span:last-child{text-align:right}#launchControl{position:absolute;z-index:3;bottom:5px;left:50%;transform:translateX(-50%);width:76px;height:76px;border:0;border-radius:50%;background:#10171eea;padding:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;box-shadow:0 0 12px #000a;color:#eddfd7}#launchControl svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-width:3}.ringTrack{stroke:#52616b}#returnRing{stroke:#ee8060;opacity:0;stroke-linecap:round}#launchText{font-size:11px;font-weight:800;letter-spacing:.3px}#launchHint{font-size:7px;letter-spacing:.5px;color:#b9a9a3}#launchControl.ready{background:#48211eea;animation:launchPulse 1.5s infinite}#launchControl.ready .ringTrack{stroke:#ed8060}#launchControl.flying #returnRing{opacity:1}#launchControl.flying:disabled{opacity:1}#launchControl.flying #launchText{font-size:18px}@keyframes launchPulse{50%{box-shadow:0 0 18px #e65b4d88}}@media(prefers-reduced-motion:reduce){#launchControl.ready{animation:none}}.lossTable{width:100%;border-collapse:collapse;font-size:11px;margin:8px 0}.lossTable th,.lossTable td{padding:5px 2px;text-align:right;border-bottom:1px solid #30363b}.lossTable th:first-child,.lossTable td:first-child{text-align:left}.lossTable th{color:#9eafb6;font-size:9px}.lossTable tfoot{font-weight:700}#app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #app>.scene{height:clamp(160px,34dvh,340px);flex:none}
 .content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:14px;overflow-anchor:none}
@@ -24,54 +24,101 @@
 .payout i{position:absolute;left:50%;top:50%;width:3px;height:6px;background:#ffca74;box-shadow:0 0 6px #ff8f20}
 @keyframes rise{0%{opacity:0;transform:translate(-50%,10%) scale(.86)}18%,74%{opacity:1}100%{opacity:0;transform:translate(-50%,-110%)}}
 @media(prefers-reduced-motion:reduce){.payout{animation:none}.charge.charging:before{animation:none;transform:scaleX(1)}}
-</style></head><body><main id="app"><header><div class="brand"><span>EDGE OF ABYSS</span><span>PROTOTYPE / 06</span><button id="sound">Sound</button></div><div class="resources"><div class="stat" title="Resources"><label>▦</label><strong id="res">—</strong><small id="rate">—</small></div><div class="stat" title="Power used / capacity"><label>ϟ</label><strong id="power">—</strong><small id="powerSub" hidden>—</small></div><div class="stat" title="Intelligence"><label>◎</label><strong id="intel">—</strong></div><div class="stat" title="Exotic matter"><label>◇</label><strong id="samples">—</strong></div></div></header><div class="scene"><canvas id="space" aria-label="Red black hole above an expanding surface outpost"></canvas><div class="scene-label">GRAVITATIONAL SIGNATURE<br><b id="abyssLabel">NOMINAL</b><br><span id="abyssIndex">INDEX 0.00</span></div><div class="scene-bottom"><span id="stationLabel">OUTPOST // 01</span><span class="signal" id="sceneStatus">LINK STABLE</span></div></div><div class="statusline"><button id="launchControl" data-do="launchControl" aria-label="Prepare expedition"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" class="ringTrack"/><circle id="returnRing" cx="40" cy="40" r="36" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" transform="rotate(-90 40 40)"/></svg><span id="launchText">PREPARE</span><small id="launchHint">EXPEDITION</small></button><span id="queueStatus">Fabricator idle</span><span id="fleetStatus">—</span></div><div class="content" id="content"></div><nav class="nav"><button data-tab="base" class="active"><span>▦</span>INDUSTRY</button><button data-tab="fleet"><span>⋔</span>FLEET</button><button data-tab="ops"><span>◉</span>ABYSS</button><button data-tab="lab"><span>◇</span>LAB / LOG</button></nav></main><div id="toast" class="toast"></div><div id="overlay" class="overlay hidden"><div class="modal" id="modal"></div></div><script>
+.resources{grid-template-columns:2fr 1fr 1fr}
+.stat:nth-child(2) label{color:var(--b)}.stat:nth-child(3) label{color:var(--c)}
+#launchControl{bottom:calc(50% - 33px)}
+.orders .single:not(:disabled){border-color:#ffae57;background:#7a3515;color:#ffdfbb}
+.orders.batches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.batches .single{width:100%;min-width:0;font-size:clamp(10px,3vw,12px)}.batches small{font-size:inherit}.batches .charge{grid-column:1/-1}.orders.batches:has(> :nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.orders.batches:has(> :nth-child(4):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.orders button{overflow-wrap:anywhere}
+.plant .sub{font-variant-numeric:tabular-nums}
+</style></head><body><main id="app"><header><div class="brand"><span>EDGE OF ABYSS</span><span>PROTOTYPE / 0.61</span><button id="sound">Sound</button></div><div class="resources"><div class="stat" title="Resources"><label>▦</label><strong id="res">—</strong><small id="rate">—</small></div><div class="stat" title="Intelligence"><label>◎</label><strong id="intel">—</strong></div><div class="stat" title="Exotic matter"><label>◇</label><strong id="samples">—</strong></div></div></header><div class="scene"><canvas id="space" aria-label="Red black hole above an expanding surface outpost"></canvas><div class="scene-label">GRAVITATIONAL SIGNATURE<br><b id="abyssLabel">NOMINAL</b><br><span id="abyssIndex">INDEX 0.00</span></div><div class="scene-bottom"><span id="stationLabel">OUTPOST // 01</span><span class="signal" id="sceneStatus">LINK STABLE</span></div></div><div class="statusline"><button id="launchControl" data-do="launchControl" aria-label="Prepare expedition"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" class="ringTrack"/><circle id="returnRing" cx="40" cy="40" r="36" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" transform="rotate(-90 40 40)"/></svg><span id="launchText">PREPARE</span><small id="launchHint">EXPEDITION</small></button><span id="queueStatus">Fabricator idle</span><span id="fleetStatus">—</span></div><div class="content" id="content"></div><nav class="nav"><button data-tab="base" class="active"><span>▦</span>INDUSTRY</button><button data-tab="fleet"><span>⋔</span>FLEET</button><button data-tab="ops"><span>◉</span>ABYSS</button><button data-tab="lab"><span>◇</span>LAB / LOG</button></nav></main><div id="toast" class="toast"></div><div id="overlay" class="overlay hidden"><div class="modal" id="modal"></div></div><script>
 'use strict';
 const $=id=>document.getElementById(id), COLORS=['#efac59','#60c6df','#bca0ef','#8b9397'], E=['Force','Agility','Field','Neutral'];
 const TYPES=[{name:'Hauler',role:'Reinforced recovery vessel',cost:65,sec:5,cargo:8,off:[5,0,0,1],def:[8,0,0,1],hp:100},{name:'Surveyor',role:'Fast exploration craft',cost:80,sec:5,cargo:2,off:[0,6,0,1],def:[0,7,0,1],hp:100},{name:'Researcher',role:'Sensor & field platform',cost:100,sec:6,cargo:3,off:[0,0,6,1],def:[0,0,8,1],hp:100},{name:'Escort',role:'Armed response vessel',cost:260,sec:9,cargo:1,off:[10,4,0,2],def:[8,3,0,2],hp:100}];
-const KEY='edgeOfAbyss_proto_06_v2'; let tab='base',chosen='routine', picks=[1,1,1,0], equipTarget=null, toastTimer; const rng=()=>Math.random(), clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),fmt=n=>{if(!Number.isFinite(n))return '∞';if(n<1000)return Math.floor(n).toLocaleString('en-US');let i=Math.floor(Math.log10(n)/3),v=n/Math.pow(1000,i);if(+v.toPrecision(3)>=1000){v/=1000;i++}let suffix=['','K','M','B','T'][i];if(i>=5){let j=i-5; suffix=String.fromCharCode(97+Math.floor(j/26)%26)+String.fromCharCode(97+j%26)}return Number(v.toPrecision(3)).toString()+suffix},
+const KEY='edgeOfAbyss_proto_061_v3'; let tab='base',chosen='routine', picks=[1,1,1,0], equipTarget=null, toastTimer; const rng=()=>Math.random(), clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),fmt=n=>{if(!Number.isFinite(n))return '∞';if(n<1000)return Math.floor(n).toLocaleString('en-US');let i=Math.floor(Math.log10(n)/3),v=n/Math.pow(1000,i);if(+v.toPrecision(3)>=1000){v/=1000;i++}let suffix=['','K','M','B','T'][i];if(i>=5){let j=i-5; suffix=String.fromCharCode(97+Math.floor(j/26)%26)+String.fromCharCode(97+j%26)}return Number(v.toPrecision(3)).toString()+suffix},
 esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const factories=['Mining facility','Processing plant','Automated foundry','Deep core extractor',
  'Molecular fabricator','Matter synthesizer','Quantum forge','Singularity harvester'];
-const FAC={grid:{name:'Power station',art:'solar',site:[0,-.78]}};
+const FAC={};
 factories.forEach((name,i)=>{
  FAC['f'+i]={name,art:['miner','cargo','dock','yard','sensor','hab','reactor','core'][i],
  site:[[-1.25,.73],[-1.24,-.45],[1.25,.73],[1.24,-.45],[-2.55,.18],[2.55,.18],[0,.9],[0,.04]][i]};
 });
 const FAC_KEYS=Object.keys(FAC);
-const level=k=>k==='grid'?cap()/25:k in FAC?((S.levels[+k.slice(1)]-1)%250)+1:S[k]||0;
-const prestige=k=>k==='grid'?0:k in FAC?Math.max(0,Math.floor((S.levels[+k.slice(1)]-1)/250)):S.prestige[k]||0;
-const effective=k=>level(k)+prestige(k)*250;
-const demand=()=>S.levels.reduce((total,n,i)=>total+n*(i+1),0);
-const cap=()=>25*Math.ceil(demand()/25),efficiency=()=>1;
-const income=()=>S.levels.reduce((total,n,i)=>total+output(i,n),0);
-const scale=50,step=4,growth=1.065;
-  const milestones=[10,25,50,100,250];
-  const toNext=n=>milestones.find(m=>m>n%250)-n%250;
+// Embedded from tools/levels.js so the game remains a single offline file.
+// Fixed prices by factory and level. Costs never inspect the player's bank or total income.
+function levelCurve(limit=1000){
+  const gates=[10,25,100,250,500,600,750,limit].map(n=>Math.min(n,limit));
+  const milestones=[10,25,50,100,250,500,750,1000,1500,2000,2500].filter(n=>n<=limit);
+  const toNext=n=>milestones.find(m=>m>n%limit)-n%limit;
+  const base=[75], factors=[0,1];
+  for(let l=2;l<=limit;l++)
+    factors[l]=factors[l-1]*1.02*(milestones.includes(l)?2:1);
+  for(let i=1;i<8;i++)base[i]=base[i-1]*factors[gates[i-1]]*2.5;
   function output(i,n){
     if(!n)return 0;
-    const p=Math.floor((n-1)/250), l=n-p*250;
-    const base=5*scale**i, jump=scale**8;
-    return base*((250+14)*32*(jump**p-1)/(jump-1)+jump**p*(l+14)*2**milestones.filter(m=>m<=l).length);
+    const p=Math.floor((n-1)/limit),l=(n-1)%limit+1;
+    return base[i]*factors[l]*(factors[limit]*1.75)**p;
   }
-  function quote(i,count){
-    const level=S.levels,load=demand(),capacity=cap();
-    const n=level[i], p=Math.floor(n/250);
-    const seconds=p ? step**7*1.3**(i+1)*2**(p-1) : step**i;
-    const unit=5*scale**(i+8*p)*10*seconds;
-    const gain=output(i,n+count)-output(i,n);
-    const watts=count*(i+1), plants=Math.max(0,Math.ceil((load+watts-capacity)/25));
-    const powerCost=40*1.08**(capacity/25-1)*(1.08**plants-1)/.08;
-    // First build starts with 15 production units. Discount early upgrades and taper back to
-    // standard pricing by level 25. Sum per level so bulk and single costs agree.
-    let factoryCost=0;
+  const cache=base.map(()=>new Map());
+  function quote(level,i,count){
+    const n=level[i];
+    const key=n*10000+count;
+    if(cache[i].has(key))return cache[i].get(key);
+    let cost=0;
     for(let k=n;k<n+count;k++){
-      const normal=growth**(k%250);
-      const discount=i>0 && k>=1 && k<24 ? .90*(24-k)/23 : 0;
-      factoryCost+=unit*(k===0?15:1)*normal*(1-discount);
+      const l=k%limit;
+      const seconds=10+45*Math.min(1,l/gates[i])**1.5;
+      cost+=k===0?base[i]/2.5*60:output(i,k)*seconds;
     }
-    const cost=factoryCost+powerCost;
-    return {i,count,gain,watts,plants,cost,score:cost/gain};
+    const gain=output(i,n+count)-output(i,n);
+    const order={i,count,gain,cost,score:cost/gain,watts:0,plants:0};
+    cache[i].set(key,order);
+    return order;
   }
+  function counts(i,level,rate){
+    const n=level[i], size=toNext(n), options=new Set([1,size]);
+    for(const count of [5,10,25]){
+      if(count>=size)break;
+      if(output(i,n+1)-output(i,n)>=rate*.01)break;
+      options.add(count);
+    }
+    return options;
+  }
+  return {counts,limit,gates,milestones,toNext,output,quote};
+}
+
+const curve=levelCurve(1000);
+const {limit,milestones,toNext,output,gates}=curve;
+const level=k=>k in FAC?((S.levels[+k.slice(1)]-1)%limit)+1:S[k]||0;
+const prestige=k=>k in FAC?Math.max(0,Math.floor((S.levels[+k.slice(1)]-1)/limit)):S.prestige[k]||0;
+const effective=k=>level(k)+prestige(k)*(k in FAC?limit:250);
+const efficiency=()=>1;
+const production=levels=>levels.reduce((total,n,i)=>total+output(i,n),0);
+const income=()=>production(S.levels);
+// Leave room for eight hours of offline earnings and accelerated HUD rates.
+const maxOrder=Number.MAX_VALUE/(8*3600*8);
+const quote=(i,count)=>curve.quote(S.levels,i,count);
+const gated=i=>i>0&&!S.levels[i]&&S.levels[i-1]<gates[i-1];
+
+// Keep local levels and completed prestige cycles. The untouched prior key is the backup.
+function convert(old,priorRate){
+ old.levels=old.levels.map(n=>n?Math.floor((n-1)/250)*limit+(n-1)%250+1:0);
+ const converted=old.res/priorRate*production(old.levels);
+ if(Number.isFinite(converted))old.res=converted;
+ old.v=3;
+ return old;
+}
+function from06(old){
+ const jump=50**8;
+ const rate=old.levels.reduce((total,n,i)=>{
+  if(!n)return total;
+  const p=Math.floor((n-1)/250),l=n-p*250;
+  return total+5*50**i*(8448*(jump**p-1)/(jump-1)+jump**p*(l+14)*2**[10,25,50,100,250].filter(m=>m<=l).length);
+ },0);
+ return convert(old,rate);
+}
 // Existing production orders have already been paid for. Settle them once,
 // retaining legacy fields for the shipyard, sensors and the original save backup.
 function migrate(old){
@@ -89,31 +136,19 @@ function migrate(old){
     .map(k=>['reactor','yard'].includes(k)&&units(k)===1?0:units(k)).filter(Boolean);
   while(old.levels.length<8)old.levels.push(0);
   old.fabricationBonus=1+.12*mult('foundry');
-  const rate=old.levels.reduce((v,n,i)=>v+output(i,n),0);
-  if(prior>0 && Number.isFinite(rate/prior))old.res*=rate/prior;
-  old.v=2;
-  return old;
+  return convert(old,prior);
 }
-
-
-
-
-
-
-
-
-
-
 
 function mix(dominant){let d=dominant??Math.floor(rng()*3),p=.80+rng()*.20,a=[0,0,0],q=rng();a[d]=p;a[(d+1)%3]=(1-p)*q;a[(d+2)%3]=(1-p)*(1-q);return a}
 
 function encounter(kind,depth=0,level=16){let rare=kind==='transient';let d=Math.floor(rng()*3);return {id:kind+'-'+Date.now()+'-'+Math.floor(rng()*10000),kind,off:mix(d),def:mix(rng()<.85?d:undefined),base:level,power:level*(rare?1.48:1)*(0.94+rng()*.12),mod:rare?['Shear','Signal distortion','Flux surge'][Math.floor(rng()*3)]:'Nominal',expires:rare?Date.now()+150000:0,scanned:false};}
-function fresh(){let x={v:2,levels:[1,0,0,0,0,0,0,0],speed:1,seed:Math.floor(rng()*1e9),res:180,intel:2,samples:0,depth:0,mine:1,reactor:1,yard:1,sensor:0,refinery:0,fusion:0,foundry:0,exotic:0,prestige:{},industry:0,escort:false,ships:[],queue:[],repairs:[],builds:[],threat:16,peakThreat:16,items:[],op:null,events:[],last:Date.now(),nextId:1,report:null};for(let t=0;t<3;t++)for(let i=0;i<2;i++)x.ships.push({id:x.nextId++,t,hp:100,xp:0,item:null});x.routine=encounter('routine',0,x.threat);x.transient=encounter('transient',0,x.threat);return x}
+function fresh(){let x={v:3,levels:[1,0,0,0,0,0,0,0],speed:1,seed:Math.floor(rng()*1e9),res:180,intel:2,samples:0,depth:0,mine:1,reactor:1,yard:1,sensor:0,refinery:0,fusion:0,foundry:0,exotic:0,prestige:{},industry:0,escort:false,ships:[],queue:[],repairs:[],builds:[],threat:16,peakThreat:16,items:[],op:null,events:[],last:Date.now(),nextId:1,report:null};for(let t=0;t<3;t++)for(let i=0;i<2;i++)x.ships.push({id:x.nextId++,t,hp:100,xp:0,item:null});x.routine=encounter('routine',0,x.threat);x.transient=encounter('transient',0,x.threat);return x}
 let S;
 try{
  const saved=localStorage.getItem(KEY);
- const old=!saved&&localStorage.getItem('edgeOfAbyss_proto_04_v1');
- S=saved?JSON.parse(saved):old?migrate(JSON.parse(old)):fresh();
+ const previous=!saved&&localStorage.getItem('edgeOfAbyss_proto_06_v2');
+ const old=!saved&&!previous&&localStorage.getItem('edgeOfAbyss_proto_04_v1');
+ S=saved?JSON.parse(saved):previous?from06(JSON.parse(previous)):old?migrate(JSON.parse(old)):fresh();
 }catch{S=fresh()}
 
 
@@ -126,29 +161,32 @@ function stats(ship){let t=TYPES[ship.t],mult=(1+Math.min(ship.xp,10)*.035),off=
 const sum=a=>a.reduce((x,y)=>x+y,0);function fleetStats(ships){let off=[0,0,0,0],def=[0,0,0,0];ships.forEach(s=>{let a=stats(s);for(let i=0;i<4;i++){off[i]+=a.off[i];def[i]+=a.def[i]}});return {off,def,power:(sum(off)+sum(def))/2,cargo:sum(ships.map(s=>TYPES[s.t].cargo))}}
 function selectedShips(){let a=[];for(let t=0;t<TYPES.length;t++){let r=ready(t).sort((a,b)=>b.hp-a.hp||b.xp-a.xp);picks[t]=clamp(picks[t]||0,0,r.length);a.push(...r.slice(0,picks[t]))}return a}
 function currentOp(){return S[chosen]||S.routine}function spend(n){if(S.res+1e-6<n)return false;S.res-=n;return true}
-function targetThreat(){let f=fleetStats(S.ships.concat(S.op?S.op.ships:[])).power;return Math.max(16,16*Math.pow(Math.max(1,income()/2.4),.25),16*Math.pow(Math.max(1,cap()/14),.22),16*Math.pow(Math.max(1,f/45),.85),16*Math.pow(1+S.depth*.10,.75))}
+function targetThreat(){let f=fleetStats(S.ships.concat(S.op?S.op.ships:[])).power;return Math.max(16,16*Math.pow(Math.max(1,income()/2.4),.25),16*Math.pow(Math.max(1,f/45),.85),16*Math.pow(1+S.depth*.10,.75))}
 function recordThreat(){S.peakThreat=Math.max(S.peakThreat||16,targetThreat())}
 function newEncounter(k,allowGrowth=true){recordThreat();let prev=S[k]?.base||16, next=allowGrowth?Math.max(prev,Math.min(S.peakThreat,prev*(k==='routine'?1.22:1.15))):prev;S.threat=Math.max(S.threat,next);return encounter(k,S.depth,next)}
-function advance(now){let dt=clamp((now-S.last)/1000,0,8*3600),clock=now-dt*1000,budgetTime=28800/(S.speed||1);while(dt>0.000001){let step=Math.min(dt,60);if(S.op)step=Math.min(step,Math.max(.001,(S.op.end-clock)/1000));S.res+=income()*Math.min(step,budgetTime)*(S.speed||1);budgetTime=Math.max(0,budgetTime-step);let budget=step*efficiency()*yardSpeed();while(S.queue.length&&budget>0){let q=S.queue[0],use=Math.min(q.left,budget);q.left-=use;budget-=use;if(q.left<=.001){S.ships.push({id:S.nextId++,t:q.t,hp:100,xp:0,item:null});if(--q.count>0)q.left=TYPES[q.t].sec;else S.queue.shift()}}recordThreat();clock+=step*1000;dt-=step;if(S.op&&clock>=S.op.end-.01)resolve()}S.last=now;recordThreat();if(now>=S.transient.expires&&!(S.op&&S.op.enc.kind==='transient'))S.transient=newEncounter('transient');}
+function advance(now){let dt=clamp((now-S.last)/1000,0,8*3600),clock=now-dt*1000,budgetTime=28800/(S.speed||1);while(dt>0.000001){let step=Math.min(dt,60);if(S.op)step=Math.min(step,Math.max(.001,(S.op.end-clock)/1000));S.res=Math.min(Number.MAX_VALUE,S.res+income()*Math.min(step,budgetTime)*(S.speed||1));budgetTime=Math.max(0,budgetTime-step);let budget=step*efficiency()*yardSpeed();while(S.queue.length&&budget>0){let q=S.queue[0],use=Math.min(q.left,budget);q.left-=use;budget-=use;if(q.left<=.001){S.ships.push({id:S.nextId++,t:q.t,hp:100,xp:0,item:null});if(--q.count>0)q.left=TYPES[q.t].sec;else S.queue.shift()}}recordThreat();clock+=step*1000;dt-=step;if(S.op&&clock>=S.op.end-.01)resolve()}S.last=now;recordThreat();if(now>=S.transient.expires&&!(S.op&&S.op.enc.kind==='transient'))S.transient=newEncounter('transient');}
 
 function shipCost(t){return TYPES[t].cost}
 function queue(t,count=1){if(!unlocked(t)||S.queue.length>=slots()||committed()+count>SHIP_LIMIT||!spend(shipCost(t)*count))return;S.queue.push({t,left:TYPES[t].sec,count});reward(count+" ordered");render();save()}
 function facility(i){
  const n=S.levels[i],lv=level('f'+i),p=prestige('f'+i);
- const locked=lv===250&&!S.levels[7],count=lv===250||!n?1:toNext(n);
- const target=lv===250?1:lv+count, q=quote(i,count);
- const control=(a,hold,label)=>`<button class="${hold?'charge':'single'}" data-order="${i}" data-count="${a.count}" data-cost="${a.cost}" ${S.res<a.cost?'disabled':''}>
+ if(gated(i))return `<article class="card plant"><div class="row"><div class="name">${factories[i]}</div><b>Locked</b></div>
+ <div class="sub">Requires ${factories[i-1]} · Lv ${gates[i-1]} (${gates[i-1]-S.levels[i-1]} to go)</div></article>`;
+ const locked=lv===limit&&!S.levels[7],count=lv===limit||!n?1:toNext(n);
+ const target=lv===limit?1:lv+count, q=quote(i,count);
+ const control=(a,hold,label)=>`<button class="${hold?'charge':'single'}" data-order="${i}" data-count="${a.count}" data-cost="${a.cost}" ${!Number.isFinite(a.cost)||a.cost>maxOrder||S.res<a.cost?'disabled':''}>
   <strong>${label}</strong><span>${fmt(a.cost)} ▦</span><small>+${fmt(a.gain)}/s</small></button>`;
+ const taps=count>1?[...curve.counts(i,S.levels,income())].filter(x=>x<count).sort((a,b)=>a-b):[];
  const prev=milestones.filter(m=>m<=lv).pop()||0;
- const action=!n?'Build':lv===250?'Prestige':'Upgrade';
+ const action=!n?'Build':lv===limit?'Prestige':'Upgrade';
  return `<article class="card plant" id="plant${i}">
  <div class="row"><div class="name">${factories[i]}</div><b>${p?'P'+p+' · ':''}${n?'Lv '+lv:'New'}</b></div>
- <div class="sub">${n?fmt(output(i,n))+'/s · '+(100*output(i,n)/income()).toFixed(1)+'% of income':'Starts at '+fmt(q.gain)+'/s'}${lv<250&&lv?' · ×2 at Lv '+target:''}</div>
- <div class="rail"><div style="width:${lv===250?100:100*(lv-prev)/(target-prev)}%"></div></div>
- ${locked?'<div class="sub">Prestige opens with factory eight</div>':`<div class="orders">
- ${count>1?control(quote(i,1),false,'+1 level'):''}
- ${control(q,true,'Hold to '+action.toLowerCase()+(lv&&lv<250?' · '+target:''))}</div>
- <div class="sub note"><span data-eta="${q.cost}"></span> · Payback ${duration(q.score)}${q.plants?' · +'+q.plants*25+' power':''}</div>`}
+ <div class="sub">${n?fmt(output(i,n))+'/s · '+(100*output(i,n)/income()).toFixed(1)+'% of income':'Starts at '+fmt(q.gain)+'/s'}${lv<limit&&lv?' · ×2 at Lv '+target:''}</div>
+ <div class="rail"><div style="width:${lv===limit?100:100*(lv-prev)/(target-prev)}%"></div></div>
+ ${locked?'<div class="sub">Prestige opens with factory eight</div>':`<div class="orders${taps.length>1?' batches':''}">
+ ${taps.map(c=>control(quote(i,c),false,'+'+c)).join('')}
+ ${control(q,true,'Hold to '+action.toLowerCase()+(lv&&lv<limit?' · '+target:''))}</div>
+ <div class="sub note"><span data-eta="${q.cost}"></span> </div>`}
  </article>`;
 }
 function duration(seconds){
@@ -160,26 +198,26 @@ function base(){
  const last=S.levels.filter(Boolean).length;
  return `<div class="sectionhead"><h2>Industry · ${last}/8</h2>
  <label>Income <select id="speed" aria-label="Resource production speed">${[1,10,60,168].map(x=>`<option value="${x}" ${(S.speed||1)===x?'selected':''}>${x}×</option>`).join('')}</select></label></div>
- <div class="sub gridnote">ϟ Power station · expands automatically · included in prices</div>`+
+ <div class="sub gridnote">+2% per level · ×2 at milestones · Prestige at 1,000</div>`+
  factories.slice(0,last+1).map((_,i)=>facility(i)).join('');
 }
 function prices(){
  if(tab!=='base')return;
- document.querySelectorAll('[data-cost]').forEach(b=>b.disabled=S.res<+b.dataset.cost);
+ document.querySelectorAll('[data-cost]').forEach(b=>b.disabled=+b.dataset.cost>maxOrder||S.res<+b.dataset.cost);
  document.querySelectorAll('[data-eta]').forEach(e=>{
   const wait=(+e.dataset.eta-S.res)/(income()*(S.speed||1));
-  e.textContent=wait<=0?'Ready':'Ready in '+duration(wait);
+  e.textContent=+e.dataset.eta>maxOrder?'Production limit':wait<=0?'Ready':'Ready in '+duration(wait);
  });
 }
 function buy(b){
  const i=+b.dataset.order,c=+b.dataset.count,n=S.levels[i],lv=level('f'+i);
- if(!b.isConnected||b.disabled||(!n&&i&&!S.levels[i-1])||(lv===250&&!S.levels[7]))return;
+ if(!b.isConnected||b.disabled||gated(i)||(lv===limit&&!S.levels[7]))return;
  const q=quote(i,c);
  if(+b.dataset.cost!==q.cost||!Number.isFinite(q.cost)||!spend(q.cost))return;
  S.levels[i]+=c;
  const milestone=milestones.includes(level('f'+i));
- const big=!n||lv===250||milestone;
- const msg=(!n?'Online':lv===250?'Prestige '+prestige('f'+i):milestone?'×2 output':'Level '+(lv+c))+' · +'+fmt(q.gain)+'/s';
+ const big=!n||lv===limit||milestone;
+ const msg=(!n?'Online':lv===limit?'Prestige '+prestige('f'+i):milestone?'×2 output':'Level '+(lv+c))+' · +'+fmt(q.gain)+'/s';
  if(big)log(factories[i]+' · '+msg);
  save();render();reward(msg,big,$('plant'+i));
 }
@@ -318,7 +356,7 @@ function lab(){let h=supportUI('sensor')+`<div class="sectionhead"><h2>Research 
 function updateLaunch(){let b=$('launchControl'),o=S.op,pending=S.report&&!S.report.ack,readyToLaunch=tab==='ops'&&!o&&!pending&&selectedShips().length>0; b.classList.toggle('ready',!!readyToLaunch);b.classList.toggle('flying',!!o);b.disabled=!!o||!!pending;b.setAttribute('aria-label',o?'Expedition return countdown':pending?'Debrief pending':readyToLaunch?'Launch expedition':tab==='ops'?'Select vessels':'Prepare expedition');$('launchText').textContent=o?remain(o.end-Date.now()):pending?'DEBRIEF':readyToLaunch?'LAUNCH':tab==='ops'?'SELECT':'PREPARE';$('launchHint').textContent=o?'RETURN':pending?'PENDING':readyToLaunch?'COMMIT FLEET':tab==='ops'?'VESSELS':'EXPEDITION';if(o)$('returnRing').setAttribute('stroke-dashoffset',100*clamp((Date.now()-o.start)/(o.end-o.start),0,1));}
 function header(){
  $('sound').textContent=S.mute?'Sound off':'Sound on';
- $('sound').setAttribute('aria-pressed',String(!S.mute)); $('res').textContent=fmt(S.res);$('rate').textContent='+'+fmt(income()*(S.speed||1))+'/s';$('power').textContent=fmt(demand())+'/'+fmt(cap());$('power').style.color=demand()>cap()?'var(--red)':'';$('powerSub').textContent=Math.round(efficiency()*100)+'% efficiency';$('intel').textContent=fmt(S.intel);$('samples').textContent=fmt(S.samples);updateLaunch();$('abyssLabel').textContent=S.depth<1?'NOMINAL':S.depth<3?'ANOMALOUS':S.depth<7?'NONLINEAR':'UNCLASSIFIED';$('abyssIndex').textContent='INDEX '+S.depth.toFixed(2);$('stationLabel').textContent='OUTPOST // '+String(FAC_KEYS.filter(k=>level(k)>0).length).padStart(2,'0');$('sceneStatus').textContent=S.op?'SIGNAL OBSCURED':S.depth>=3?'SIGNAL IRREGULAR':'LINK STABLE';$('queueStatus').innerHTML=S.queue.length?`<b>${TYPES[S.queue[0].t].name}</b> · ${Math.ceil(S.queue[0].left/(efficiency()*yardSpeed()))}s · ${S.queue.length} queued`:'Fabricator idle';$('fleetStatus').textContent=S.ships.length+' docked'+(S.op?' · '+S.op.ships.length+' deployed':'');}
+ $('sound').setAttribute('aria-pressed',String(!S.mute)); $('res').textContent=fmt(S.res);$('rate').textContent='+'+fmt(income()*(S.speed||1))+'/s';$('intel').textContent=fmt(S.intel);$('samples').textContent=fmt(S.samples);updateLaunch();$('abyssLabel').textContent=S.depth<1?'NOMINAL':S.depth<3?'ANOMALOUS':S.depth<7?'NONLINEAR':'UNCLASSIFIED';$('abyssIndex').textContent='INDEX '+S.depth.toFixed(2);$('stationLabel').textContent='OUTPOST // '+String(FAC_KEYS.filter(k=>level(k)>0).length).padStart(2,'0');$('sceneStatus').textContent=S.op?'SIGNAL OBSCURED':S.depth>=3?'SIGNAL IRREGULAR':'LINK STABLE';$('queueStatus').innerHTML=S.queue.length?`<b>${TYPES[S.queue[0].t].name}</b> · ${Math.ceil(S.queue[0].left/(efficiency()*yardSpeed()))}s · ${S.queue.length} queued`:'Fabricator idle';$('fleetStatus').textContent=S.ships.length+' docked'+(S.op?' · '+S.op.ships.length+' deployed':'');}
 function lootHtml(){let r=S.report;return `<div class="card"><div class="name">Exotic matter +${fmt(r.reward)}</div><div class="sub">Surviving freight capacity ${r.cargo}</div></div>${r.loot.length?r.loot.map(x=>`<div class="card loot"><div class="name" style="color:${['#b5c3c8','#60c6df','#bca0ef'][x.tier]}">${esc(x.name)}</div><div class="sub">${['Uncommon','Rare','Anomalous'][x.tier]} · Offence +${sum(x.off)} ${bar(x.off)} Defence +${sum(x.def)} ${bar(x.def)}</div></div>`).join(''):'<div class="card sub">No equipment recovered.</div>'}`}function reportOverlay(){let r=S.report;if(!r||r.ack||Date.now()-r.time<2000)return;let mode=r.stage===1?'loot':'report';if($('overlay').classList.contains('hidden')||['report','loot'].includes($('modal').dataset.mode)){if($('modal').dataset.mode!==mode||$('overlay').classList.contains('hidden')){cancelHold();$('modal').dataset.mode=mode;
  if(mode==='loot'&&(r.reward||r.loot.length))tone(1690,1650,.55,.05);
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)

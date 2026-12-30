@@ -1,16 +1,20 @@
 # Backlog — Edge of Abyss
 
+## v0.61 playtest
+- Check the two-minute pacing objective on an actual phone, especially around levels 500–750. Compare single and bulk buying.
+- Monitor the relevance of earlier factories, large currency displays, later prestige cycles and encounter scaling. Check a migrated late-game save before considering further balance changes.
+
 ## v0.6 playtest feedback
 
 - [ ] Keep the hold button animation, which feels good. Revisit the sound effects later.
 - [ ] Let production per second fluctuate slightly, by a few percent.
 - [ ] Give facilities increasingly ridiculous name prefixes as they level up. Consider random selection from level-specific lists.
 - [ ] Flash the facility in the station scene briefly for a single-level purchase. At levels 10, 25, 50, 100 and 250, pulse the facility and animate its upgrade bar.
-- [ ] Hide calculated payback time in the game so players can judge value intuitively.
-- [ ] Light up the +1 and milestone buttons in orange independently as soon as the player can afford each purchase.
+- [x] Hide calculated payback time in the game so players can judge value intuitively.
+- [x] Light up the +1 and milestone buttons in orange independently as soon as the player can afford each purchase.
 - [ ] Keep meaningful actions available in the clicker economy as the waits between upgrades grow. Decide what players can do during those gaps.
-- [ ] Set the outpost power system aside for now. It currently adds no meaningful decision.
-- [ ] Center the round launch button both vertically and horizontally within the status ribbon.
+- [x] Set the outpost power system aside for now. It currently adds no meaningful decision.
+- [x] Center the round launch button both vertically and horizontally within the status ribbon.
 
 ## v0.5 playtest feedback
 

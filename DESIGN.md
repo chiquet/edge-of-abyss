@@ -2,7 +2,18 @@
 
 This document distills the project discussion through prototype v0.5 (December 29, 2026). It is a handoff, not a verbatim transcript. User-approved design direction takes precedence over provisional prototype parameters and assistant suggestions.
 
-## Prototype 06 — current rules
+## v0.61 — current industry rules
+
+The game uses the 1,000-level variant of the extended level trial below. Keep the embedded levelCurve function in index.html identical to tools/levels.js. Factory levels add 2% to that factory's production, compounded. Production doubles again at 10, 25, 50, 100, 250, 500, 750 and 1,000. Reaching level 1,000 with all factories open enables prestige. The next cycle starts at 1.75× the prior cycle's final output.
+
+Factories two through eight become available when the preceding factory reaches 10, 25, 100, 250, 500, 600 and 750 respectively. The player pays the build price to open each one. The new tier starts at 2.5× the preceding tier's production at the required level. Prices exclude outpost power. The HUD no longer displays it. Expedition combat power remains separate.
+
+Hold for the next milestone, build or prestige. Tap smaller batches when available. If a level contributes less than 1% of total output, the panel offers +5, +10 and +25 purchases that fall short of the next milestone. Orange shows affordability. The panel shows time to affordability without calculating payback for the player.
+
+### Migration and verification
+On the same origin v0.61 reads its own save, then v0.6, then the original v0.4/v0.5 key. Older keys stay intact. Retain local levels, prestige counts and already open factories. Convert resources in proportion to the production rate to keep equivalent earning time. The simulator has its own saves and does not migrate to the game. The two-minute pacing objective is a simulation benchmark, not a timer or a guarantee. At extreme magnitudes the game stops offering purchases before offline income could overflow numeric storage.
+
+## Prototype 06 — historical rules
 
 The following rules supersede the historical facility and HUD notes below. Eight factories contribute independently, using the model in the final section. Buy one ordinary level with a tap. Hold for 680 ms to build, reach the next milestone or prestige. The price includes any required expansion of the single power station in blocks of 25. New purchases take effect when the hold finishes. Prestige begins at level 250 once the eighth factory exists. The shipyard and research array remain separately upgradeable in Fleet and Lab. Industrial Breakthrough is retired.
 
@@ -78,7 +89,7 @@ Open tools/pacing.html to compare v0.6 against a lower cost per output unit acro
 A useful purchase raises total production by at least the selected percentage. Measure the fraction of scheduled active time during which no such order is affordable separately from visits where none was bought. Neither measure directly predicts whether a person will stay engaged. The first visit lasts 30 minutes and subsequent visits last 10 minutes. The buyer delay approximates interaction time. The manual trial reinvests all production and supports time skips.
 
 ### Extended level trial
-The target is at most two minutes between purchases adding at least 1% to total income during active visits. In tools/pacing.html select More levels. The default trial uses 1,000 levels, with alternatives of 500 and 2,500. These are experimental rules for the simulator and isolated manual test only.
+The target is at most two minutes between purchases adding at least 1% to total income during active visits. In tools/pacing.html select More levels. The default trial uses 1,000 levels, with alternatives of 500 and 2,500. The 500 and 2,500 caps remain simulator options only.
 
 - Every level grows local production by 2%. Double again at 10, 25, 50, 100, 250, 500, 750, 1,000, 1,500, 2,000 and 2,500 through the selected cap.
 - Factories 2–8 require levels 10, 25, 100, 250, 500, 600 and 750 of the preceding factory, bounded by the cap. A new factory costs 60 seconds of its predecessor's production at that gate and starts with 2.5 times that output.
