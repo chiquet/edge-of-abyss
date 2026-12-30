@@ -23,3 +23,6 @@ Chromium touch emulation passed at 320×568 and 390×844 for tab width checks. T
 
 ## Unreleased — economy simulation
 Added a standalone 90-day industrial simulator with adjustable visits, fleet budget, prestige and accelerated time projections. Game code and storage are unchanged.
+
+### Economy preview update
+Added the manual industry test in tools/playtest.html and applied introductory pricing to both tools. The five-visit simulation reaches factory eight in about 7 days with 20% spending reserved and 5 days 12 hours with all income reinvested. These figures supersede the earlier timing estimates. The manual test reinvests all income and uses instant orders.

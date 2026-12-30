@@ -52,3 +52,6 @@ The next economy targets approximately seven elapsed days to the eighth resource
 Open tools/economy.html in a browser for a standalone 90-day model. Its price curves, power purchases, post-factory-eight prestige gate and time scales are experimental. The deployed v0.5 rules above still describe the game. No game saves are accessed.
 
 In the five-visit scenario with 20% of production reserved for fleets, factories 7 and 8 open after approximately 2 and 7 days. First prestige occurs around day 10. At day 30 the first two factories supply about 47% of total income together. Three visits per day put factory 8 at 7 days 8 hours. One daily visit takes 22 days with the eight-hour offline cap. These are model results under a payback-based purchase strategy. They exclude exotic matter requirements and actual expedition outcomes.
+
+### Introductory factory pricing (playtest)
+Factories 2–8 retain their initial build price. The second level costs 70% of the build price before power costs. Each subsequent level costs 1% more through level 25. Levels 26–50 progressively blend this price into the normal price, reaching standard pricing at level 50. Only the first cycle receives this discount. Older factories keep their milestones and output. The goal is for a fresh factory to lead on payback for roughly 25 levels.
