@@ -20,3 +20,6 @@ Verified that Pages served the uploaded index.html from 5a36a96. This build adds
 The follow-up corrects the launch label for an empty selection and the accessible label during debrief. No balance or save format changes. Retained the v0.4 HTML as a compatibility fixture.
 
 Chromium touch emulation passed at 320×568 and 390×844 for tab width checks. The regression suite also covers v0.4 offline construction and ship production, an active v0.4 expedition, reload during flight and loot, both acknowledgement paths, threat refresh and sample multiplier and casualty calculations. Run `python tests/smoke.py` from the repository root with Python Playwright and Chromium installed.
+
+## Unreleased — economy simulation
+Added a standalone 90-day industrial simulator with adjustable visits, fleet budget, prestige and accelerated time projections. Game code and storage are unchanged.

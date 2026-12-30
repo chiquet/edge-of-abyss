@@ -26,3 +26,9 @@
 - Advanced recon, environmental modifiers and multi-stage transient/anomalous missions with attrition and early exit. Possible low-level expedition automation eventually; retain manual queue management.
 - Increasingly uncanny abyss visual evolution and possible later counter-incursions destroying unspent resources while protecting permanent station progress.
 - Long-term magnitude-safe numeric representation, scaling beyond temporary ship-count/fabrication limits, robust save migration/export, PWA/native packaging when browser loop is mature. Modularize code/assets as useful, not as prerequisite to next build.
+
+## Economy simulation follow-up
+- Compare the five-day gap between factories 7 and 8 with a later factory 7 unlock. Check the value of buying factory 8 itself.
+- Compare modeled fleet spending against actual fixed-price replacement orders, shipyard throughput, construction delays and exotic matter availability.
+- Test acceleration with human input timings. A uniform 60× projection compresses the first two purchases of new factories into 12 seconds.
+- Check later prestige cycles and the impact of the eight-hour offline cap before selecting parameters. Plan save migration before replacing existing facilities.

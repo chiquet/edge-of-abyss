@@ -45,3 +45,10 @@ Automatically extract conventional resources and generate power; invest in perma
 - Repo: https://github.com/chiquet/edge-of-abyss ; Pages: https://chiquet.github.io/edge-of-abyss/ . Public repository; avoid secrets. Current baseline uses self-contained index.html with embedded assets. Keep that architecture initially to minimize breakage. Split into modules/assets later if beneficial, while keeping static hosting and portrait mobile playability.
 - Retain v0.4 save compatibility and migrate rather than reset future saves. Browser storage is origin-specific; Tiiny Host saves do not automatically transfer to GitHub Pages. Test migration, offline progression, queued construction/production, expedition timers and acknowledgement states. Do not claim iOS testing without actually running on iOS.
 - Prefer minimal scoped edits; test JavaScript and mobile viewport, then review and commit. Use version history and changelog. Preserve the current good economic balance unless playtest evidence requires changes.
+
+## Industrial simulation branch
+The next economy targets approximately seven elapsed days to the eighth resource factory, plus a separate power station. Each factory adds production independently. Per-factory prestige provides longer-term expansion. Early playtests should use accelerated time.
+
+Open tools/economy.html in a browser for a standalone 90-day model. Its price curves, power purchases, post-factory-eight prestige gate and time scales are experimental. The deployed v0.5 rules above still describe the game. No game saves are accessed.
+
+In the five-visit scenario with 20% of production reserved for fleets, factories 7 and 8 open after approximately 2 and 7 days. First prestige occurs around day 10. At day 30 the first two factories supply about 47% of total income together. Three visits per day put factory 8 at 7 days 8 hours. One daily visit takes 22 days with the eight-hour offline cap. These are model results under a payback-based purchase strategy. They exclude exotic matter requirements and actual expedition outcomes.
