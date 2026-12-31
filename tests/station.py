@@ -1,0 +1,69 @@
+"""Run on a local server serving the repo, with optional URL and standalone file."""
+from pathlib import Path
+from shutil import which
+import sys
+from playwright.sync_api import sync_playwright
+
+url=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:3000/visual/station/'
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=which('chromium'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+    p=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce')
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.on('console',lambda m:errors.append(m.text[:250]) if m.type=='error' else None)
+    p.set_default_timeout(15000)
+    p.goto(url)
+    p.wait_for_selector('#loading',state='hidden')
+    assert not errors,errors
+    assert p.evaluate('stage.clientHeight/innerHeight>.75')
+    p.touchscreen.tap(249,593)
+    assert 'Magnetic intake' in p.inner_text('#label'),p.inner_text('#label')
+    def hold(ms):
+        box=p.locator('#hold').bounding_box()
+        p.mouse.move(box['x']+20,box['y']+18)
+        p.mouse.down()
+        p.wait_for_timeout(ms)
+        p.mouse.up()
+    hold(180)
+    assert '99' in p.inner_text('#label')
+    hold(1500)
+    assert '100' in p.inner_text('#label'),p.inner_text('#label')
+    p.tap('#single')
+    assert '101' in p.inner_text('#label')
+    def drag(x,y,x1,y1):
+        p.mouse.move(x,y)
+        p.mouse.down()
+        p.mouse.move(x1,y1,steps=3)
+        p.mouse.up()
+    drag(260,310,100,305)
+    assert 'Mass separator' in p.inner_text('#label')
+    drag(150,540,150,235)
+    assert p.locator('[data-select]').count()==9
+    p.tap('[data-buy="3"]')
+    assert '50' in p.inner_text('[data-select="3"]')
+    p.tap('[data-select="8"]')
+    assert 'Fusion reactor' in p.inner_text('#label')
+    p.touchscreen.tap(194,210)
+    p.tap('#depart')
+    assert 'Kestrel' in p.text_content('#pop')
+    p.tap('#research');p.tap('#refine')
+    assert p.text_content('#matterCount')=='98'
+    assert p.evaluate('localStorage.length===0')
+    for w,h in [(320,568),(844,390),(1250,840)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth && document.documentElement.scrollHeight<=innerHeight'),(w,h)
+    print('Station inputs passed')
+    if len(sys.argv)>2:
+        bundle=Path(sys.argv[2]).read_bytes()
+        p.route('https://station.test/**',lambda r:r.fulfill(body=bundle,content_type='text/html') if r.request.url=='https://station.test/' else r.abort())
+        p.goto('https://station.test/')
+        p.wait_for_selector('#loading',state='hidden')
+        assert p.evaluate("!document.querySelector('canvas').style.background")
+    p.add_init_script("HTMLCanvasElement.prototype.getContext=()=>null")
+    p.goto(url)
+    p.wait_for_selector('#loading',state='hidden')
+    p.tap('#next')
+    assert 'Magnetic intake' in p.inner_text('#label')
+    assert not errors,errors
+    print('Station PASS')
+    b.close()

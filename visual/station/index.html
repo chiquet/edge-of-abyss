@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090c"><link rel="icon" href="data:,">
+<title>Edge of Abyss · Matter Station 1.1</title>
+<link rel="stylesheet" href="station.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="matter" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12L3 7m9 5 9-5M7.5 4.5l9 5v5"/></symbol>
+<symbol id="shard" viewBox="0 0 24 24"><path d="m12 1 8 10-8 12-8-12zM4 11h16M12 1l-3 10 3 12 3-12z"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+<symbol id="hole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><ellipse cx="12" cy="12" rx="12" ry="2.3" transform="rotate(-28 12 12)"/></symbol>
+<symbol id="lab" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3M8 14h8"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+</defs></svg>
+<main>
+<div id="stage">
+<canvas aria-label="Matter station with a central kinetic siphon, seven processing facilities and a fusion reactor"></canvas>
+<div id="loading">Establishing link…</div>
+<div id="mark" hidden><b></b></div>
+<div id="pop"></div>
+</div>
+<header>
+<svg><use href="#matter"/></svg><strong id="balance"></strong><span id="rate"></span>
+<svg class="violet"><use href="#shard"/></svg><strong id="matterCount"></strong>
+<button id="options" aria-label="View settings"><svg viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></button>
+</header>
+<footer>
+<div id="focus">
+<button id="prev" aria-label="Previous facility"><svg><use href="#arrow"/></svg></button>
+<button id="summary" aria-label="Open station overview"><span class="handle"></span><span id="label"></span><small id="detail"></small></button>
+<button id="next" aria-label="Next facility"><svg><use href="#arrow"/></svg></button>
+</div>
+<div id="actions">
+<button id="single"><b>+1</b><small id="price"></small></button>
+<button id="hold"><b id="upgrade">Hold to upgrade</b><small id="target"></small></button>
+</div>
+<nav><button id="industry"><svg><use href="#grid"/></svg>Industry</button><button id="abyss"><svg><use href="#hole"/></svg>Abyss</button><button id="research"><svg><use href="#lab"/></svg>Research</button></nav>
+</footer>
+</main>
+<dialog><div id="grip"><span class="handle"></span><h2></h2><button id="close" aria-label="Close panel">×</button></div><div id="body"></div></dialog>
+<script type="module" src="controls.js"></script>
+</body></html>

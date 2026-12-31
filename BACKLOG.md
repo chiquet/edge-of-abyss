@@ -1,5 +1,9 @@
 # Backlog — Edge of Abyss
 
+## Visual Lab 1.1
+- [ ] Check device frame rate and selection accuracy on rear facilities. Compare the pull-up station overview with individual controls during rapid upgrades.
+- [ ] Decide whether the terrace and central siphon read clearly enough for the radiation and occult variants before building them.
+
 ## Visual Lab 1.0
 - [ ] Check motion, heat and readability on a real iPhone across all three phases. Test at low and high intensity before integrating with game production.
 - [ ] Determine when extraction changes phase and how much of the portrait display the station needs alongside the economy controls.

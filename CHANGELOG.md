@@ -2,6 +2,11 @@
 
 This is a retrospective summary from the conversation, not an independently audited release log.
 
+## Visual Lab 1.1 · Matter station
+- Added a rotating terrace with seven processors and a reactor around the fixed kinetic siphon.
+- Added a minimal portrait interface with building selection, milestone charging, a station overview, a launch preview and mock research.
+- Shared the renderer with Visual Lab 1.0. The prototype stays separate from campaign saves and the live game.
+
 ## Visual Lab 1.0 · separate preview
 - Added the orange kinetic siphon, red radiation array and purple occult conduit with animated accretion, a live intensity control, pause, unobstructed view and rendering diagnostics.
 - Added an offline packager and still previews for browsers without WebGL 2. The live campaign remains unchanged.

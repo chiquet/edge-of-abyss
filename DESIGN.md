@@ -2,6 +2,14 @@
 
 This document distills the project discussion through prototype v0.5 (December 29, 2026). It is a handoff, not a verbatim transcript. User-approved design direction takes precedence over provisional prototype parameters and assistant suggestions.
 
+## Visual Lab 1.1 · visual/station/index.html
+
+Matter-era station UI study. The centre stays fixed while the surrounding terrace rotates to bring the selected facility near the front. Amber tracks show material flow. The cyan distribution loop connects the fusion reactor. Its illustrative MW figure does not constrain production. A single resource ribbon sits above the scene, with a selector and two upgrade controls below. Tap machinery, swipe horizontally or use arrows. Swipe up or tap Industry for a complete list. The Abyss opens a departure preview, and Research demonstrates a session-only output multiplier.
+
+Eight independent mock producers share the station. Their milestones add annexes, increase height and raise output. Aggregate production and the central level scale the siphon. No save access, real campaign costs or actual expedition outcomes. The graphics settings offer a clean view and pause. Browsers without WebGL 2 get a station still and selectable controls.
+
+Run python visual/pack.py station.html --station for a portable build. Run python tests/station.py with a local visual/station/ URL and optional HTML file to verify both versions.
+
 ## Visual Lab 1.0 · visual/index.html
 
 A standalone rendering experiment. It does not read or write game saves. Kinetic harvesting uses orange induction coils and orbital debris. The radiation era uses red light and a rotating collector array. In the occult era, violet threads emerge from the shadow and meet inside a moving armillary sphere. Keep the source, extraction path and receiver visible together.
