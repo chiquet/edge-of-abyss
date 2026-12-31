@@ -1,6 +1,7 @@
 # Backlog — Edge of Abyss
 
 ## Visual Lab 1.6
+- [ ] Match the bare canyon to the built siphon view. Keep the right-hand rock ledge and skyline fixed so construction adds foundations and machinery without moving the cliff.
 - [ ] Check the distant forge tap target and mixed upgrade seams on a phone, especially the reactor before the refinery opens.
 - [ ] Measure frame pacing, memory and heat with all siphon branches active on mobile hardware.
 - [ ] Assess whether levels 10 and 50 need distinct artwork.
