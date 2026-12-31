@@ -1,5 +1,10 @@
 # Backlog — Edge of Abyss
 
+## Visual Lab 1.2
+- [ ] Playtest the fixed layout on a phone. Check whether adjacent districts are easy to select with a thumb and whether the hologram obscures the stream.
+- [ ] Compare clean view with the full overlay for atmosphere and readability. Check sustained frame rate and heat.
+- [ ] Once the layout is settled, explore visible milestone construction and the radiation and occult variants while keeping landmarks in place.
+
 ## Visual Lab 1.1
 - [ ] Check device frame rate and selection accuracy on rear facilities. Compare the pull-up station overview with individual controls during rapid upgrades.
 - [ ] Decide whether the terrace and central siphon read clearly enough for the radiation and occult variants before building them.

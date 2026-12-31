@@ -2,6 +2,12 @@
 
 This document distills the project discussion through prototype v0.5 (December 29, 2026). It is a handoff, not a verbatim transcript. User-approved design direction takes precedence over provisional prototype parameters and assistant suggestions.
 
+## Visual Lab 1.2 · Fixed Matter station
+
+The player looks across an industrial canyon toward the kinetic siphon. Eight production facilities including the siphon and one supporting reactor occupy permanent locations. Tap a structure or its marker to select it. Horizontal swipes and arrows move only the cyan outline and callout. Industry still offers a list. Milestones light the selected district without moving or enlarging the architecture.
+
+The station uses a generated 1536 × 1024 background with traced silhouettes shared by the overlay and touch picking. WebGL animates the black hole, stream, furnace light and embers. The fallback uses a still from the same scene. The lab uses temporary values and leaves campaign saves alone. The rotating layout below describes the earlier experiment.
+
 ## Visual Lab 1.1 · visual/station/index.html
 
 Matter-era station UI study. The centre stays fixed while the surrounding terrace rotates to bring the selected facility near the front. Amber tracks show material flow. The cyan distribution loop connects the fusion reactor. Its illustrative MW figure does not constrain production. A single resource ribbon sits above the scene, with a selector and two upgrade controls below. Tap machinery, swipe horizontally or use arrows. Swipe up or tap Industry for a complete list. The Abyss opens a departure preview, and Research demonstrates a session-only output multiplier.

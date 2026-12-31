@@ -16,7 +16,15 @@ with sync_playwright() as pw:
     p.wait_for_selector('#loading',state='hidden')
     assert not errors,errors
     assert p.evaluate('stage.clientHeight/innerHeight>.75')
-    p.touchscreen.tap(249,593)
+    def centers():
+        return p.locator('.pin').evaluate_all('pins=>pins.map(pin=>{const r=pin.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})')
+    pins=centers()
+    assert len(pins)==9
+    for i in [*range(9),1]:
+        p.touchscreen.tap(*pins[i])
+        assert p.locator('.pin').nth(i).evaluate("el=>el.classList.contains('active')"),i
+        assert p.text_content('#tag').startswith(f'{i+1:02}  /')
+        assert centers()==pins
     assert 'Magnetic intake' in p.inner_text('#label'),p.inner_text('#label')
     def hold(ms):
         box=p.locator('#hold').bounding_box()
@@ -37,6 +45,7 @@ with sync_playwright() as pw:
         p.mouse.up()
     drag(260,310,100,305)
     assert 'Mass separator' in p.inner_text('#label')
+    assert centers()==pins
     drag(150,540,150,235)
     assert p.locator('[data-select]').count()==9
     p.tap('[data-buy="3"]')
@@ -56,7 +65,8 @@ with sync_playwright() as pw:
     if len(sys.argv)>2:
         bundle=Path(sys.argv[2]).read_bytes()
         p.route('https://station.test/**',lambda r:r.fulfill(body=bundle,content_type='text/html') if r.request.url=='https://station.test/' else r.abort())
-        p.goto('https://station.test/')
+        p.set_viewport_size(dict(width=390,height=844))
+        p.goto('https://station.test/',timeout=60000)
         p.wait_for_selector('#loading',state='hidden')
         assert p.evaluate("!document.querySelector('canvas').style.background")
     p.add_init_script("HTMLCanvasElement.prototype.getContext=()=>null")

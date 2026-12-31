@@ -11,6 +11,9 @@ precision highp float;
 varying vec2 uv0;
 uniform vec2 size;
 uniform vec4 layout0;
+#ifdef FOUNDRY
+uniform vec3 target;
+#endif
 uniform float time, gain, phase;
 uniform vec3 tint,hot;
 uniform sampler2D grain,deck;
@@ -97,6 +100,24 @@ void main(){
  vec2 pix=uv0*size;
  vec2 q=(pix-layout0.xy)/layout0.z;
  float base=layout0.w;
+ #ifdef FOUNDRY
+ float deckH=base/.902;
+ vec2 d=vec2(uv0.x,pix.y/deckH);
+ vec3 c=vec3(0.);
+ if(d.y>.67)c=hole(q);
+ if(d.y<1.){
+  vec3 b=texture2D(deck,d).rgb;
+  float coverage=max(1.-smoothstep(.67,.75,d.y),smoothstep(.004,.092,max(b.r,b.b)));
+  float heat=max(0.,b.r-b.b);
+  float flow=cloud(d*vec2(3.,.53)+vec2(0.,time*.19));
+  b+=vec3(1.,.39,.095)*heat*heat*(flow-.37)*1.5;
+  vec2 delta=(d-target.xy)*vec2(1.5,1.);
+  b+=vec3(.31,.87,1.)*target.z*exp(-dot(delta,delta)*76.)*(.35+b);
+  float mote=stars(d*244.+vec2(time*.8,-time*6.),10.);
+  b+=tint*mote*exp(-abs(d.x-.5)*8.)*1.8;
+  c=mix(c,b,coverage*(1.-smoothstep(.988,1.,d.y)));
+ }
+ #else
  float deckH=min(size.x*.5625,size.y*.86);
  vec2 d=vec2(uv0.x,.515+(pix.y-base)/deckH);
  vec3 c=vec3(0.);
@@ -114,6 +135,7 @@ void main(){
   metal*=.82+.18*smoothstep(.25,.56,d.y);
   c=mix(c,metal,sat(a)*(1.-smoothstep(.93,1.,d.y)));
  }
+ #endif
  c*=1.-.51*dot(uv0-.5,uv0-.5);
  gl_FragColor=vec4(c,1.);
 }`

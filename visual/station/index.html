@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07090c"><link rel="icon" href="data:,">
-<title>Edge of Abyss · Matter Station 1.1</title>
+<title>Edge of Abyss · Matter Station 1.2</title>
 <link rel="stylesheet" href="station.css">
 </head>
 <body>
@@ -18,7 +18,17 @@
 <div id="stage">
 <canvas aria-label="Matter station with a central kinetic siphon, seven processing facilities and a fusion reactor"></canvas>
 <div id="loading">Establishing link…</div>
-<div id="mark" hidden><b></b></div>
+<div id="mark" hidden aria-hidden="true">
+ <svg viewBox="0 0 1536 1024" preserveAspectRatio="none">
+  <defs><pattern id="raster" width="12" height="12" patternUnits="userSpaceOnUse">
+   <rect width="12" height="12" fill="#3de3ff" opacity=".13"/>
+   <rect width="12" height="3" fill="#89f6ff" opacity=".25"/>
+  </pattern></defs>
+  <path id="outline"/>
+ </svg>
+ <svg id="link"><polyline/></svg>
+ <span id="tag"></span>
+</div>
 <div id="pop"></div>
 </div>
 <header>

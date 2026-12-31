@@ -2,6 +2,11 @@
 
 This is a retrospective summary from the conversation, not an independently audited release log.
 
+## Visual Lab 1.2 · Fixed Matter station
+- Replaced the rotating terrace with a fixed industrial vista and a holographic selection overlay.
+- Added direct silhouette selection, a charge line and local upgrade lighting. Kept swipe, list and keyboard navigation.
+- Updated the offline HTML packer and fallback artwork. Added tests for all nine markers and their positions after selection.
+
 ## Visual Lab 1.1 · Matter station
 - Added a rotating terrace with seven processors and a reactor around the fixed kinetic siphon.
 - Added a minimal portrait interface with building selection, milestone charging, a station overview, a launch preview and mock research.

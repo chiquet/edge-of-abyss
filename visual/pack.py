@@ -13,10 +13,11 @@ for n in range(0 if station else 3):
     name = f'still{n}.jpg'
     page = page.replace(name,url(name,'image/jpeg'))
 js = (base/'engine.js').read_text().replace('export async','async')
-js = js.replace("new URL('./deck.png',import.meta.url).href","'deck.png'")
+asset='station/foundry.png' if station else 'deck.png'
+js = js.replace("new URL(station?'./station/foundry.png':'./deck.png',import.meta.url).href","'deck.png'")
 js = js.replace('./three.module.min.js',url('three.module.min.js','text/javascript'))
 js = js.replace('./sky.js',url('sky.js','text/javascript'))
-js = js.replace('deck.png',url('deck.png','image/png'))
+js = js.replace('deck.png',url(asset,'image/png'))
 page = page.replace("await import('./lab.js')", "await startView()")
 page = page.replace('<script type="module">','<script type="module">\n'+js+'\n')
 if station:

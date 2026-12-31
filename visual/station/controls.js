@@ -12,6 +12,7 @@ const tier=i=>milestones.filter(n=>levels[i]>=n).length
 const cost=(i,n)=>Math.round(1800000*(1+i*.06)*(1+levels[i]/300)*n)
 let funds=1.42e9,matter=128,bonus=1,current=0,sheet='',hold=null,gesture=null,impact=-1000
 const model={
+ get name(){return list[current]},get level(){return levels[current]},
  get index(){return current},get charging(){return !!hold},get impact(){return impact},
  get power(){return Math.min(1,Math.log2(income()/1e6+1)*.24)},
  notice(msg){
@@ -21,21 +22,20 @@ const model={
  },
  stage:tier,select,abyss:()=>open('abyss'),
  track(p){
-  const marker=$('mark')
+
   if(model.spark){
    const box=$('actions').getBoundingClientRect()
    for(let i=0;i<model.spark;i++){
     const dot=document.createElement('i')
     dot.className='spark'
-    const x=box.x+box.width*(model.spark===4 ? .15:.63),y=box.y+25
+    const x=box.x-$('stage').getBoundingClientRect().left+box.width*(model.spark===4 ? .15:.63),y=box.y+25
     const place=(x,y)=>'translate('+x+'px,'+y+'px)'
     $('stage').append(dot)
     dot.animate([{transform:place(x,y)},{transform:place((x+p.x)/2+Math.sin(i*4)*65,(y+p.y)/2-45)},{transform:place(p.x,p.y),opacity:.5}],{duration:370,delay:i*9,easing:'ease-in'}).onfinish=()=>dot.remove()
    }
    model.spark=0
   }
-  marker.hidden=false
-  marker.style.transform='translate('+(p.x-27)+'px,'+(p.y-27)+'px)'
+
  }
 }
 const view=works(model)
@@ -62,7 +62,7 @@ function show(){
 function select(i){
  cancel()
  current=(i+list.length)%list.length
- view.turn(current);show()
+ view.focus();show()
 }
 function buy(i,n){
  const price=cost(i,n)
@@ -74,7 +74,10 @@ function buy(i,n){
  select(i)
  if(sheet==='industry')overview()
  else{
-  if(!view.paused)model.spark=before<tier(i)?12:4
+  if(!view.paused){
+   model.spark=before<tier(i)?12:4
+   $('outline').animate([{fill:'#81ebff',fillOpacity:.75},{fill:'#81ebff',fillOpacity:0}],{duration:460})
+  }
   const pop=$('pop')
   pop.textContent=list[i]+' · Lv '+levels[i]+(before<tier(i)&&i<8?' · ×2':'')
   pop.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:1,offset:.6},{opacity:0,transform:'translate(-50%,-32px)'}],{duration:1120})
@@ -85,6 +88,7 @@ function cancel(){
  if(!hold)return
  cancelAnimationFrame(hold.frame);hold=null
  control.style.removeProperty('--fill')
+ $('tag').style.removeProperty('--charge');$('outline').classList.remove('charging')
  $('upgrade').textContent='Hold to upgrade'
  view.refresh()
 }
@@ -92,12 +96,14 @@ function start(){
  if(hold||control.disabled)return
  hold={start:performance.now()}
  $('upgrade').textContent='Charging…'
+ $('outline').classList.add('charging')
  function charge(time){
   if(!hold)return
   const f=Math.max(0,(time-hold.start)/940)
   if(f>=1){cancel();buy(current,next(current)-levels[current]);return}
   const v=f<.46 ? .56*(1-(1-f/.46)**2):f<.76 ? .56+.1*((f-.46)/.3)**2:.66+.34*((f-.76)/.24)**2
   control.style.setProperty('--fill',v)
+  $('tag').style.setProperty('--charge',v)
   hold.frame=requestAnimationFrame(charge)
  }
  hold.frame=requestAnimationFrame(charge)
@@ -125,7 +131,7 @@ function overview(){
 }
 function open(id){
  cancel();sheet=id
- document.querySelector('h2').textContent={industry:'Station overview',abyss:'Abyss · Depth 01',research:'Research',settings:'Visual Lab 1.1'}[id]
+ document.querySelector('h2').textContent={industry:'Station overview',abyss:'Abyss · Depth 01',research:'Research',settings:'Visual Lab 1.2'}[id]
  const body=$('body')
  if(id==='industry')overview()
  if(id==='abyss'){
@@ -138,7 +144,7 @@ function open(id){
   $('refine').onclick=()=>{matter-=30;bonus*=1.5;show();view.refresh();dialog.close()}
  }
  if(id==='settings'){
-  body.innerHTML='<p>Visual trial · Simulated resources reset on reload. Tap a building or swipe sideways to focus it. Swipe up for all facilities. Tap the black hole to prepare a flight.</p><div class="row"><span>Matter station</span><span id="status"></span></div><button class="solid" id="pause"></button><button class="solid" id="clean">Unobstructed view</button>'
+  body.innerHTML='<p>Visual trial · Simulated resources reset on reload. Tap a district or swipe sideways to move the hologram. Swipe up for all facilities. Tap the black hole to prepare a flight.</p><div class="row"><span>Matter station</span><span id="status"></span></div><button class="solid" id="pause"></button><button class="solid" id="clean">Unobstructed view</button>'
   const refresh=()=>{$('status').textContent=$('fps').textContent;$('pause').textContent=view.paused?'Resume motion':'Pause motion'}
   refresh()
   $('pause').disabled=!view.pause
@@ -208,20 +214,13 @@ function still(){
  $('loading').hidden=true
  stats.textContent='Still · WebGL 2 unavailable'
  view.paused=true
- const hits=[[.5,.74],[.64,.89],[.84,.81],[.84,.71],[.64,.66],[.36,.66],[.16,.71],[.16,.81],[.36,.89]]
  function layout(){
-  const w=canvas.clientWidth,h=canvas.clientHeight,unit=Math.min(w/390,h/670)
-  return ([x,y])=>({x:w/2+(x-.5)*390*unit,y:h/2+(y-.5)*670*unit})
+  const w=canvas.clientWidth,h=canvas.clientHeight
+  view.layout(w,h,.705*h,Math.min(w*.273,h*.159),.902*h*.445,1)
  }
- view.hit=(x,y)=>{
-  const project=layout(),dist=p=>Math.hypot(x-p.x,y-p.y)
-  const d=hits.map(project).map(dist)
-  if(Math.min(...d)<40)select(d.indexOf(Math.min(...d)))
-  else if(dist(project([.5,.31]))<100)open('abyss')
- }
- view.refresh=()=>model.track(layout()(hits[current]))
- new ResizeObserver(view.refresh).observe(canvas)
- view.refresh()
+ canvas.style.backgroundSize='100% 100%'
+ new ResizeObserver(layout).observe(canvas)
+ layout()
 }
 if(!document.querySelector('canvas').getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:false}))still()
 else try{await startView(view)}catch(error){console.error(error);still()}

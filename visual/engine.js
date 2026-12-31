@@ -40,10 +40,11 @@ const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPrefe
 renderer.autoClear=false
 const world=new T.Scene(),sky=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,5000)
 camera.position.set(0,station?680:320,1000);camera.lookAt(0,0,0)
-const deck=await new T.TextureLoader().loadAsync(new URL('./deck.png',import.meta.url).href)
+const deck=await new T.TextureLoader().loadAsync(new URL(station?'./station/foundry.png':'./deck.png',import.meta.url).href)
 const uniforms={size:new T.Vector2(),layout0:new T.Vector4(),time:0,gain,phase,tint:new T.Vector3(),hot:new T.Vector3(),grain:texture(),deck}
+if(station)uniforms.target=station.light=V()
 const u=Object.fromEntries(Object.entries(uniforms).map(([key,value])=>[key,{value}]))
-sky.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:u,vertexShader,fragmentShader,depthWrite:false,depthTest:false})))
+sky.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({defines:station?{FOUNDRY:1}:{},uniforms:u,vertexShader,fragmentShader,depthWrite:false,depthTest:false})))
 const source=new T.PointLight(0xff9632,12000,200,1.7),rim=new T.DirectionalLight(0xffca8a,3.6)
 rim.position.set(-3,6,-3)
 world.add(source,rim,new T.HemisphereLight(0xe1edff,0x504446,1.35))
@@ -196,7 +197,7 @@ function path(v,f,i,count){
  const fade=1-f,bend=Math.sin(f*Math.PI),r=radius
  let x,y,z
  if(phase===0){
-  x=r*(fade*.97-.83*bend+.15*Math.sin(f*TAU))+bend*j*2.8*Math.sin(f*8+t*2+i)
+  x=(station ? .0065*u.size.value.x/scale*f:0)+r*(fade*.97-.83*bend+.15*Math.sin(f*TAU))+bend*j*2.8*Math.sin(f*8+t*2+i)
   y=sourceY*(1-f*f*.24-f*.76)+heart.y*f+r*(.095*fade-.27*bend)
   z=bend*(16*Math.cos(f*4)+j*2)
  }else if(phase===1){
@@ -264,12 +265,10 @@ function change(id){
  }
  u.phase.value=id;u.tint.value.fromArray(tint);u.hot.value.fromArray(hot)
  rig=group(world);rotors=[];glows=[];streams=[]
- buildMachine()
  if(station){
-  const pump=group(rig)
-  for(const child of [...rig.children])if(child!==pump)pump.add(child)
-  station.mount({T,rig,pump,group,part,blocks,steel,graphite,trim,lit,white,glowTex,source})
- }
+  heart=V()
+  station.mount({T,rig,group,part,blocks,steel,graphite,trim,glowTex})
+ }else buildMachine()
  const n=[5,9,11][id]
  for(let i=0;i<n;i++)stream(i,n)
  rocks=new T.InstancedMesh(rock,steel,count)
@@ -284,8 +283,8 @@ function resize(){
  if(!w||!h)return
  const pad=Math.min(w*.5625,h*.86)
  scale=station?Math.min(w/231,h/316):Math.min(w/198,h/265)
- const base=station?scale*79:Math.min(h*.173,pad*.36)
- const center=h*(station ? .694:.65),r=Math.min(w*.273,h*(station ? .179:.199))
+ const base=station ? .902*Math.min(h*.55,Math.max(h*.445,w/1.5)):Math.min(h*.173,pad*.36)
+ const center=h*(station ? .705:.65),r=Math.min(w*.273,h*(station ? .159:.199))
  if(station)station.layout(w,h,center,r,base,scale)
  u.size.value.set(w,h);u.layout0.value.set(w*.5,center,r,base)
  radius=r/scale;sourceY=(center-base)/scale/(station ? .82693:.95242)
@@ -298,7 +297,6 @@ function resize(){
 function tick(){
  if(station){
   station.frame(t,camera,paused)
-  heart.y=55*station.pump.scale.y
   source.position.copy(heart)
  }
  u.time.value=t;u.gain.value=gain
