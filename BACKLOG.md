@@ -1,11 +1,15 @@
 # Backlog — Edge of Abyss
 
+## v0.71
+- [x] Use the original siphon ledge in the empty campaign scene.
+- [x] Assign the reactor the second production slot and start a fresh campaign.
+- [ ] Check the first construction, sustained frame rate and heat on iPhone Safari with motion enabled.
+- [ ] Review whether new facility availability is clear while upgrading the previous facility.
+
 ## Visual Lab 1.6
-- [ ] Match the bare canyon to the built siphon view. Keep the right-hand rock ledge and skyline fixed so construction adds foundations and machinery without moving the cliff.
 - [ ] Check the distant forge tap target and mixed upgrade seams on a phone, especially the reactor before the refinery opens.
 - [ ] Measure frame pacing, memory and heat with all siphon branches active on mobile hardware.
 - [ ] Assess whether levels 10 and 50 need distinct artwork.
-- [ ] Decide how seven producers plus the reactor map to the campaign economy and existing saves before integrating the lab.
 
 ## Visual Lab 1.4
 - [ ] Review how the retaining walls meet the terrain on a phone, especially before the magnetic intake and processing platforms are installed.

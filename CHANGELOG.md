@@ -2,6 +2,13 @@
 
 This is a retrospective summary from the conversation, not an independently audited release log.
 
+## v0.71 · Matter campaign
+- Integrated the interactive canyon, matched the empty ledge to the built siphon and compressed seven scene images to WebP.
+- Made the reactor the second of eight producers. Kept the campaign economy, prestige curve and crewed expedition rules.
+- Added tap and swipe selection, quick purchases, production-driven siphon branches, prestige lighting and motion controls. Kept a static fallback for devices without WebGL 2.
+- Moved Hangar into Abyss and added a return control for ongoing expeditions.
+- Started new campaigns on bare rock with enough funds for construction. Earlier saves remain in separate storage.
+
 ## Visual Lab 1.6 · Matter station
 - Fixed the mass separator appearing alongside the magnetic intake. Added a regression test for each bank of the canyon.
 - Rebuilt the canyon with eight selectable facilities including the reactor. Added independent visual upgrades at levels 25 and 100.

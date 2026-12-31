@@ -1,32 +1,31 @@
-"""Offline v0.7 controls, model parity and migration. Run from repository root."""
-import subprocess
+"""Test the 0.71 campaign's fresh start, station upgrades and simulator parity."""
 from pathlib import Path
-from shutil import which
 from playwright.sync_api import sync_playwright
+from campaign import mobile
 
-legacy = subprocess.check_output(['git','show','654b814:index.html'])
-v61 = subprocess.check_output(['git','show','aa15484:index.html'])
-previous = subprocess.check_output(['git','show','91e7fe7:index.html'])
 assert Path('tools/levels.js').read_text() in Path('index.html').read_text()
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=which('chromium'))
-    page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
-    errors = []
-    page.on('pageerror', lambda e: errors.append(str(e)))
-    def serve(route):
-        path = route.request.url.split('/',3)[-1].split('?')[0]
-        route.fulfill(body=v61 if path=='v61' else legacy if path=='old' else previous if path=='previous' else Path(path).read_bytes(),
-                      content_type='application/javascript' if path.endswith('.js') else 'text/html')
-    page.route('https://industry.test/**',serve)
-    js = page.evaluate
-    url = 'https://industry.test/index.html'
-    page.goto('https://industry.test/old')
-    js("S.res=10000; S.mine=9; S.refinery=2; S.intel=77; queue(0); upgrade('mine'); deploy(); save()")
-    end = js('S.op.end')
-    page.goto(url)
-    assert js('s.run===null') and js('S.levels[0]===10 && S.levels[1]===2')
-    assert js("!!localStorage.getItem('edgeOfAbyss_proto_04_v1')")
-    js('Object.assign(S,fresh(),{voyage:s,res:1e9});render();save()')
+    browser,page=mobile(pw,'https://industry.test')
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    js=page.evaluate
+    page.goto('https://industry.test/')
+    page.wait_for_function("!!station")
+    assert js('!income() && S.res===quote(0,1).cost && !canLaunch()')
+    page.tap('[data-tab=ops]')
+    assert 'Station offline' in page.inner_text('#content')
+    page.get_by_role('button',name='Build siphon').tap()
+    def hold_button(selector):
+        button=page.locator(selector)
+        button.hover()
+        page.mouse.down()
+        page.wait_for_timeout(1100)
+        page.mouse.up()
+    hold_button('#quick .charge')
+    assert js('income()===75 && S.levels[0]===1')
+    page.wait_for_function('!impacts.length')
+    js('S.res=1e9')
+    page.tap('[data-tab=base]')
     assert js("gated(1) && !document.querySelector('#plant1 .charge') && income()===75")
     btn=page.locator('#plant0 .charge')
     btn.hover()
@@ -63,6 +62,10 @@ with sync_playwright() as pw:
     page.tap('#sound')
     page.reload()
     assert js('S.levels[0]===12 && S.mute')
+    page.tap('[data-tab=base]')
+    hold_button('#plant1 .charge')
+    assert js('S.levels[1]===1 && income()===output(0,12)+output(1,1)')
+    assert page.get_attribute('#mark','data-tiers')=='0,-1,-1,-1,-1,-1,-1,0'
     for width,height in [(320,568),(390,844)]:
         page.set_viewport_size(dict(width=width,height=height))
         js("S.levels=[250,227,180,131,85,50,13,9];render()")
@@ -76,28 +79,15 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1150)
     page.keyboard.up('Space')
     assert js('S.levels[0]===1001')
-    levels=[250,227,180,131,85,50,13,9]
-    expected=js('(levels)=>{S.levels=levels;return [income(),quote(7,1),quote(2,70)]}',levels)
-    page.goto('https://industry.test/tools/playtest.html?mode=levels&limit=1000')
-    assert js('(levels)=>{state.level=levels;build();return [rate,quote(7,1),quote(2,70)]}',levels)==expected
-    page.goto('https://industry.test/previous')
-    js("""localStorage.removeItem('edgeOfAbyss_proto_07');localStorage.removeItem('edgeOfAbyss_proto_061_v3');
-          S=fresh();S.levels=[251,2,1,0,0,0,0,0];S.mute=true;S.speed=10;
-          S.intel=87;S.samples=57;S.ships[0].xp=8;deploy();queue(0);
-          S.res=income()*600;save()""")
-    end=js('S.op.end')
-    page.goto(url)
-    assert js('!s.run')
-    assert js('S.v===4 && S.speed===10 && S.mute && S.samples===57')
-    assert js('S.levels.join() === "1001,2,1,0,0,0,0,0" && !gated(2) && gated(3)')
-    assert js('S.res/income()>=600 && S.res/income()<670 ')
+    assert js("document.querySelectorAll('.prestige').length===1")
+    simulator_levels=[250,227,180,131,85,50,13,9]
+    expected=js('(levels)=>{S.levels=levels;return [income(),quote(7,1),quote(2,70)]}',simulator_levels)
+    levels=[3250,2900,2180,1131,1085,1050,1013,1009]
+    before=js('(levels)=>{S.levels=levels;save();return [income(),quote(7,1)]}',levels)
     page.reload()
-    assert js("S.levels[0]===1001 && JSON.parse(localStorage.getItem('edgeOfAbyss_proto_06_v2')).levels[0]===251")
-    page.goto('https://industry.test/v61')
-    js('localStorage.removeItem("edgeOfAbyss_proto_07");S.levels=[3250,2900,2180,1131,1085,1050,1013,1009];S.res=income()*60;save()')
-    before=js('[S.levels,income(),quote(7,1)]')
-    page.goto(url)
-    assert js('[S.levels,income(),quote(7,1)]')==before
+    assert js('[income(),quote(7,1)]')==before
+    page.goto('https://industry.test/tools/playtest.html?mode=levels&limit=1000')
+    assert js('(levels)=>{state.level=levels;build();return [rate,quote(7,1),quote(2,70)]}',simulator_levels)==expected
     assert not errors,errors
-    print('Industry PASS')
+    print("Industry PASS")
     browser.close()

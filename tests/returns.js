@@ -1,7 +1,7 @@
 // Run from repository root. Sample single-passage returns, excluding passive income.
 const {readFileSync}=require('node:fs')
 const {runInNewContext}=require('node:vm')
-const game=readFileSync('index.html','utf8').split('<script>')[1].split('// Pre-rendered turbulent')[0]
+const game=readFileSync('index.html','utf8').split('<script>')[1].split('// Campaign station controls')[0]
 const noop=()=>{}
 const document={addEventListener:noop,getElementById:()=>({addEventListener:noop}),hidden:true}
 const results=[]
@@ -9,6 +9,7 @@ for(const depth of [1,3,10,21,36]){
  const script=`
  let seed=7
  Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+ if(!S.levels[0])S.levels[0]=1
  const initial=JSON.stringify(s)
  for(const path of [0,1]){
   const costs=[],returns=[]

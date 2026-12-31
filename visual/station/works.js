@@ -23,7 +23,7 @@ const regions=[
 ].map(d=>new Path2D(d))
 const paths=districts.map(d=>new Path2D(d[2]))
 const plates=['basalt.png','collector.png','outpost.png','intake.png','complex.png','retrofit.png','heavy.png']
-export function works(model){
+export function works(model,assets=plates){
  const mark=document.getElementById('mark')
  const outline=mark.querySelector('#outline')
  const tag=mark.querySelector('#tag')
@@ -51,12 +51,13 @@ export function works(model){
  }
  function compose(){
   if(!ctx||!images.every(img=>img.naturalWidth))return
-  const tiers=model.levels.map(n=>n>=100?2:n>=25?1:n?0:-1)
-  const key=tiers.join()
+  const levels=model.levels
+  const tiers=levels.map(n=>n>=100?2:n>=25?1:n?0:-1)
+  const key=tiers.join()+'|'+levels.map(n=>Number(n>1000)).join('')
   if(previous===key)return
   previous=key
-  mark.dataset.tiers=key
-  const count=model.levels.filter(Boolean).length
+  mark.dataset.tiers=tiers.join()
+  const count=levels.filter(Boolean).length
   // Construction plates 1, 2 and 4 share the original canyon geometry.
   // Plate 3 includes the separator. Until step four, reveal only its right bank.
   const base=count===8?4:count>=4?3:Math.min(count,2)
@@ -76,6 +77,7 @@ export function works(model){
   if(count>=6)effect('steam vent',510,301,2)
   if(count>=7)effect('beacon',1497,128,1.1)
   if(count>=8)effect('beacon',1484,494,.3)
+  levels.forEach((n,i)=>{if(n>1000)effect("prestige",districts[i][0],districts[i][1])})
   view.upload?.()
  }
  const pins=districts.map(([x,y],i)=>{
@@ -111,11 +113,11 @@ export function works(model){
   model.track(p)
  }
  const view={
-  surface,get inlet(){return {x:width*(920/1536-.5),y:depth*(.098-aperture/1024)}},get production(){return model.power},get online(){return model.levels[0]>0},
+  position,surface,get inlet(){return {x:width*(920/1536-.5),y:depth*(.098-aperture/1024)}},get production(){return model.power},get online(){return model.levels[0]>0},
   motion(){life.classList.toggle('paused',this.paused)},
   async prepare(){
    await Promise.all(images.map((image,i)=>{
-    image.src=plates[i]
+    image.src=assets[i]
     return image.decode()
    }))
    compose()

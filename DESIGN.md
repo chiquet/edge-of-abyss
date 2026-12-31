@@ -2,6 +2,25 @@
 
 This document distills the project discussion through prototype v0.5 (December 29, 2026). It is a handoff, not a verbatim transcript. User-approved design direction takes precedence over provisional prototype parameters and assistant suggestions.
 
+## v0.71 · Matter campaign
+
+Start on the empty canyon with the siphon ledge visible. The opening grant equals the first build price (1,800). The launch gate opens after construction. The campaign uses a new save key, `edgeOfAbyss_proto_071`. No previous progress is imported. Checkpoints use independent keys.
+
+All eight buildings produce resources. The reactor takes the second production slot and has no separate power meter. The order below supersedes the support role and level-one unlock rule of Visual Lab 1.6. Industrial prices, ship costs, refining, expedition rules and gate requirements follow the 0.7 formulas.
+
+| Facility | Requires previous level | Depth price anchor |
+|---|---:|---:|
+| Kinetic siphon | — | 1 |
+| Fusion reactor | 10 | 2 |
+| Magnetic intake | 25 | 3 |
+| Mass separator | 100 | 5 |
+| Plasma refinery | 250 | 7 |
+| Molecular forge | 500 | 10 |
+| Compression plant | 600 | 15 |
+| Atomic assembler | 750 | 21 |
+
+Station art changes at 1, 25 and 100. After prestige the heavy installation remains lit. Siphon branches follow actual income on a logarithmic scale between depth price anchors, independent of playtest acceleration. The station uses the same purchases as the Industry list. Abyss includes the Hangar. Research includes flight reports, industry history and checkpoints.
+
 ## Visual Lab 1.6 · Matter station
 
 The canyon holds eight facilities in total. Build the kinetic siphon, fusion reactor, magnetic intake, mass separator, plasma refinery, molecular forge, compression plant and atomic assembler in that order. The reactor supports seven producers. The singularity press is omitted from this study. Campaign production and saves remain unchanged.
