@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07090c"><link rel="icon" href="data:,">
-<title>Edge of Abyss · Matter Station 1.4</title>
+<title>Edge of Abyss · Matter Station 1.6</title>
 <link rel="stylesheet" href="station.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
 </defs></svg>
 <main>
 <div id="stage">
-<canvas aria-label="Matter station with a central kinetic siphon, seven processing facilities and a fusion reactor"></canvas>
+<canvas aria-label="Matter station with a central kinetic siphon, six processing facilities and a fusion reactor"></canvas>
 <div id="loading">Establishing link…</div>
 <div id="life" aria-hidden="true"></div>
 <div id="mark" hidden aria-hidden="true">
@@ -43,7 +43,10 @@
 <button id="summary" aria-label="Open station overview"><span class="handle"></span><span id="label"></span><small id="detail"></small></button>
 <button id="next" aria-label="Next facility"><svg><use href="#arrow"/></svg></button>
 </div>
-<div id="presets" aria-label="Construction previews">
+<div id="compare" hidden>
+<input type="range" id="milestone" min="0" max="2" step="1" value="0" aria-label="Preview milestone"><button id="done">Exit</button>
+</div>
+<div id="presets"  aria-label="Construction previews">
 <button data-site="0">Bare surface</button><button data-site="1">Outpost</button><button data-site="2">Complex</button>
 </div>
 <div id="actions">

@@ -24,7 +24,7 @@ if station:
     css = (base/'station/station.css').read_text()
     page = page.replace('<link rel="stylesheet" href="station.css">','<style>'+css+'</style>')
     works = (base/'station/works.js').read_text().replace('export function','function')
-    for file in ['foundry.png','basalt.png']:
+    for file in ['basalt.png','collector.png','outpost.png','intake.png','complex.png','retrofit.png','heavy.png']:
         works = works.replace(file,url('station/'+file,'image/png'))
     controls = (base/'station/controls.js').read_text().split('\n',2)[2]
     controls = controls.replace('station.jpg',url('station/station.jpg','image/jpeg'))

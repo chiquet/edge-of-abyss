@@ -88,3 +88,8 @@ footer{width:100%;border-radius:0;background:linear-gradient(180deg,#0c1419,#090
 .distant{animation-direction:reverse;animation-duration:38s;scale:-.57 .57;left:100%!important}
 .tram{width:5%;height:1.5%;border-top:1px solid #ac8a73;background:repeating-linear-gradient(90deg,#302423 0 3px,#ffb557 3px 4px);animation:transit 11s linear infinite}
 @keyframes transit{0%,100%{transform:translateX(645%);opacity:0}5%,42%{opacity:1}47%,99%{transform:translateX(1190%);opacity:0}}
+
+#compare:not([hidden]){display:flex;align-items:center;gap:16px;height:51px}
+#milestone{accent-color:var(--sky);flex:1;height:40px}
+#done{width:62px;color:#aadfeb;border:1px solid #345057;border-radius:6px}
+@media(max-height:500px){#compare:not([hidden]){flex:1}#milestone{width:100px}}

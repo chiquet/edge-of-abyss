@@ -191,13 +191,41 @@ function stream(index,count){
  const mesh=part(rig,geometry,mat);mesh.frustumCulled=false
  streams.push({index,count,data,mesh})
 }
+// Each inlet follows the disk tilt. Tributaries join the main channel
+// at different heights, sharing the same tangent at the junction.
+const inlets=[.97,-1.06,1.63,-1.83,.52,-.61,2.12]
+const strength=new Float32Array(inlets.length)
+let throughput=0,activeInlets=-1
+function feed(dt){
+ const target=station.production
+ throughput=paused||!station.online?target:throughput+(target-throughput)*(1-Math.exp(-dt*2.6))
+ strength[0]=1
+ let active=station.online?1:0
+ for(let i=1;i<inlets.length;i++){
+  strength[i]=T.MathUtils.smoothstep(throughput,.14+(i-1)*.14,.29+(i-1)*.14)
+  if(strength[i]>.001)active++
+ }
+ if(active!==activeInlets){
+  activeInlets=active
+  canvas.dataset.inlets=active
+  canvas.setAttribute('aria-label',active?'Matter station · '+active+' active siphon inlet'+(active===1?'':'s'):'Bare surface')
+ }
+}
 const pos=V(),other=V(),axis=V()
 function path(v,f,i,count){
  const j=i?((i%2?1:-1)*Math.ceil(i/2)):0,a=i*TAU/count
  const fade=1-f,bend=Math.sin(f*Math.PI),r=radius
  let x,y,z
- if(phase===0){
-  x=(station ? .0065*u.size.value.x/scale*f:0)+r*(fade*.97-.83*bend+.15*Math.sin(f*TAU))+bend*j*2.8*Math.sin(f*8+t*2+i)
+ if(station){
+  const fork=i ? .69+.053*(i%4):0
+  const spread=i ? 1-T.MathUtils.smoothstep(f,0,fork):0
+  const offset=inlets[i]-inlets[0]
+  const curl=spread*Math.sin(f*5.1)
+  x=heart.x*f*f+r*(.97*fade-.71*bend+.18*Math.sin(f*TAU)+offset*spread+curl*(.32+.09*Math.sin(t*1.3+i))*j)
+  y=sourceY*(1-f*f*.24-f*.76)+heart.y*f+r*(.15*(.97*fade+offset*spread)-.26*bend+.044*j*curl)
+  z=bend*(13*Math.cos(f*4)+j*spread*3)
+ }else if(phase===0){
+  x=r*(fade*.97-.83*bend+.15*Math.sin(f*TAU))+bend*j*2.8*Math.sin(f*8+t*2+i)
   y=sourceY*(1-f*f*.24-f*.76)+heart.y*f+r*(.095*fade-.27*bend)
   z=bend*(16*Math.cos(f*4)+j*2)
  }else if(phase===1){
@@ -213,11 +241,17 @@ function path(v,f,i,count){
 }
 function flow(){
  for(const {index:i,count,data,mesh} of streams){
+  if(station){
+   mesh.visible=strength[i]>.001
+   if(!mesh.visible)continue
+   mesh.material.uniforms.weight.value=i?strength[i]*.96:1.67
+  }
   for(let k=0;k<=seg;k++){
    const f=k/seg
    path(pos,f,i,count);path(other,f+.001,i,count)
    axis.set((other.y-pos.y)*.952-(other.z-pos.z)*.305,pos.x-other.x,0).normalize()
-   const width=(i?(phase===1?4:5):12)*(gain+.45)*(.65+.42*(1-f))
+   const width=station ? (i?6:10)*(gain+.45)*(1.08-.41*f)*(i?1-T.MathUtils.smoothstep(f,.47,.81):1)
+    :(i?(phase===1?4:5):12)*(gain+.45)*(.65+.42*(1-f))
    for(let n=0;n<2;n++){
     const o=k*6+n*3,w=n?-width:width
     data[o]=pos.x+axis.x*w;data[o+1]=pos.y+axis.y*w;data[o+2]=pos.z
@@ -234,7 +268,8 @@ function debris(){
  fragments.count=n;rocks.count=phase?0:Math.floor(n*.14)
  for(let k=0;k<n;k++){
   const [offset,speed,phi,dist]=particles[k],f=(offset+t*(.12+.19*speed))%1
-  path(node.position,f,k%streams.length,streams.length)
+  const inlet=k%streams.length
+  path(node.position,f,station&&dist>strength[inlet]?0:inlet,streams.length)
   const radius=(3+dist*9)*(1-f)**.6
   node.position.x+=radius*Math.cos(phi*TAU+f*9)
   node.position.z+=radius*Math.sin(phi*TAU+f*9)
@@ -269,7 +304,7 @@ function change(id){
   heart=V()
   station.mount({T,rig,group,part,blocks,steel,graphite,trim,glowTex})
  }else buildMachine()
- const n=[5,9,11][id]
+ const n=station?inlets.length:[5,9,11][id]
  for(let i=0;i<n;i++)stream(i,n)
  rocks=new T.InstancedMesh(rock,steel,count)
  fragments=new T.InstancedMesh(box,grainMat,count)
@@ -297,6 +332,9 @@ function resize(){
 function tick(){
  if(station){
   rig.visible=station.online
+  const inlet=station.inlet
+  heart.set(inlet.x/scale,inlet.y/(scale*.82693),0)
+  station.aim(heart)
   station.frame(t,camera,paused)
   source.position.copy(heart)
  }
@@ -320,7 +358,7 @@ function animate(now){
  if(document.hidden||paused&&!dirty)return
  if(!dirty&&now-last<1000/60-.65)return
  const dt=Math.min(.1,(now-last)/1000);last=now;dirty=false
- if(station)amount=station.intensity
+ if(station){feed(dt);amount=station.intensity}
  if(!paused)t+=dt*(.31+gain*.93)
  gain=paused?amount:gain+(amount-gain)*Math.min(1,dt*8)
  tick();frames++
@@ -363,5 +401,5 @@ canvas.addEventListener('webglcontextlost',e=>{
 })
 canvas.addEventListener('webglcontextrestored',()=>{resize();$('loading').hidden=true})
 new ResizeObserver(resize).observe($('stage'))
-change(0);pauseUI();tick();$('loading').hidden=true;requestAnimationFrame(animate)
+change(0);pauseUI();if(station){throughput=station.production;feed(0)}tick();$('loading').hidden=true;requestAnimationFrame(animate)
 }

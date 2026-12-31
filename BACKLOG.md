@@ -1,5 +1,11 @@
 # Backlog — Edge of Abyss
 
+## Visual Lab 1.6
+- [ ] Check the distant forge tap target and mixed upgrade seams on a phone, especially the reactor before the refinery opens.
+- [ ] Measure frame pacing, memory and heat with all siphon branches active on mobile hardware.
+- [ ] Assess whether levels 10 and 50 need distinct artwork.
+- [ ] Decide how seven producers plus the reactor map to the campaign economy and existing saves before integrating the lab.
+
 ## Visual Lab 1.4
 - [ ] Review how the retaining walls meet the terrain on a phone, especially before the magnetic intake and processing platforms are installed.
 - [ ] Decide the campaign requirements for the next facility. The visual study opens it at level one.

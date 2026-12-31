@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     def idle():
         assert p.is_hidden('#mark') and p.is_hidden('#actions')
         assert p.is_visible('#presets')
-    order=[0,8,1,2,3,4,5,6,7]
+    order=[0,7,1,2,3,4,5,6]
     idle()
     p.tap('[data-site="0"]')
     assert p.inner_text('#rate')=='+0/s'
@@ -34,6 +34,7 @@ with sync_playwright() as pw:
     assert not p.is_visible('dialog')
     p.tap('[data-site="1"]')
     assert p.locator('.shuttle').count()==2
+    p.wait_for_function("document.querySelector('canvas').dataset.inlets==='1'")
     p.tap('[data-site="0"]')
     p.tap('#next')
     assert 'Lv 1' in p.inner_text('#label')
@@ -53,13 +54,14 @@ with sync_playwright() as pw:
     p.touchscreen.tap(30,300)
     idle()
     p.tap('[data-site="2"]')
+    p.wait_for_function("document.querySelector('canvas').dataset.inlets>1")
     p.tap('#next')
     def centers():
         return p.locator('.pin').evaluate_all('pins=>pins.map(pin=>{const r=pin.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})')
     pins=centers()
-    assert len(pins)==9
-    assert 0 < pins[0][0]-pins[8][0] < 110 and abs(pins[0][1]-pins[8][1])<35
-    for i in [*range(9),1]:
+    assert len(pins)==8
+    assert 0 < pins[0][0]-pins[7][0] < 190 and abs(pins[0][1]-pins[7][1])<45
+    for i in [*range(8),1]:
         p.touchscreen.tap(*pins[i])
         assert p.locator('.pin').nth(i).evaluate("el=>el.classList.contains('active')"),i
         assert p.text_content('#tag').startswith(f'{order.index(i)+1:02}  /')
@@ -73,10 +75,10 @@ with sync_playwright() as pw:
         p.mouse.up()
     hold(180)
     assert '99' in p.inner_text('#label')
-    before=p.locator('#life i').count()
+    before=p.get_attribute('#mark','data-tiers')
     hold(1500)
     assert '100' in p.inner_text('#label'),p.inner_text('#label')
-    assert p.locator('#life i').count()>before
+    assert p.get_attribute('#mark','data-tiers')!=before
     p.tap('#single')
     assert '101' in p.inner_text('#label')
     def drag(x,y,x1,y1):
@@ -88,10 +90,10 @@ with sync_playwright() as pw:
     assert 'Mass separator' in p.inner_text('#label')
     assert centers()==pins
     drag(150,540,150,235)
-    assert p.locator('[data-select]').count()==9
+    assert p.locator('[data-select]').count()==8
     p.tap('[data-buy="3"]')
-    assert '50' in p.inner_text('[data-select="3"]')
-    p.tap('[data-select="8"]')
+    assert '25' in p.inner_text('[data-select="3"]')
+    p.tap('[data-select="7"]')
     assert 'Fusion reactor' in p.inner_text('#label')
     p.touchscreen.tap(194,210)
     idle()
@@ -121,6 +123,17 @@ with sync_playwright() as pw:
     assert 'Fusion reactor' in p.inner_text('#label')
     p.tap('#next')
     assert 'Magnetic intake' in p.inner_text('#label')
+    assert not errors,errors
+    p.tap('#options')
+    p.tap('#artwork')
+    for i,n in enumerate([1,25,100]):
+        if i: p.tap('#next')
+        assert f'Lv {n}' in p.inner_text('#label')
+        assert p.get_attribute('#mark','data-tiers')==','.join([str(i)]*8)
+    p.tap('#done')
+    idle()
+    p.tap('#next')
+    assert '24' in p.inner_text('#label')
     assert not errors,errors
     print('Station PASS')
     b.close()

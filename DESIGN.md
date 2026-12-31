@@ -2,6 +2,12 @@
 
 This document distills the project discussion through prototype v0.5 (December 29, 2026). It is a handoff, not a verbatim transcript. User-approved design direction takes precedence over provisional prototype parameters and assistant suggestions.
 
+## Visual Lab 1.6 · Matter station
+
+The canyon holds eight facilities in total. Build the kinetic siphon, fusion reactor, magnetic intake, mass separator, plasma refinery, molecular forge, compression plant and atomic assembler in that order. The reactor supports seven producers. The singularity press is omitted from this study. Campaign production and saves remain unchanged.
+
+The camera stays fixed. Construction reveals machinery on the basalt cliffs. At levels 1, 25 and 100 each facility uses a region of a matching full-scene render. Other levels still affect production. Higher output splits the single siphon stream into branches that converge at the collector. Start without a selection and tap empty terrain to clear the hologram.
+
 ## Visual Lab 1.4 · Sequential construction
 
 Construction proceeds from the back of the ravine toward the viewer. The kinetic siphon comes first and the fusion reactor sits to its left. The remaining sites are the magnetic intake, mass separator, plasma refinery, molecular forge, compression plant, atomic assembler and singularity press, in that order. In this preview the first level opens the next site. The reactor retains its support role and the eight producers keep their rates.
