@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07090c"><link rel="icon" href="data:,">
-<title>Edge of Abyss · Matter Station 1.2</title>
+<title>Edge of Abyss · Matter Station 1.3</title>
 <link rel="stylesheet" href="station.css">
 </head>
 <body>
@@ -18,11 +18,12 @@
 <div id="stage">
 <canvas aria-label="Matter station with a central kinetic siphon, seven processing facilities and a fusion reactor"></canvas>
 <div id="loading">Establishing link…</div>
+<div id="life" aria-hidden="true"></div>
 <div id="mark" hidden aria-hidden="true">
  <svg viewBox="0 0 1536 1024" preserveAspectRatio="none">
   <defs><pattern id="raster" width="12" height="12" patternUnits="userSpaceOnUse">
-   <rect width="12" height="12" fill="#3de3ff" opacity=".13"/>
-   <rect width="12" height="3" fill="#89f6ff" opacity=".25"/>
+   <rect width="12" height="12" fill="#3de3ff" opacity=".08"/>
+   <rect width="12" height="3" fill="#89f6ff" opacity=".18"/>
   </pattern></defs>
   <path id="outline"/>
  </svg>
@@ -42,8 +43,11 @@
 <button id="summary" aria-label="Open station overview"><span class="handle"></span><span id="label"></span><small id="detail"></small></button>
 <button id="next" aria-label="Next facility"><svg><use href="#arrow"/></svg></button>
 </div>
+<div id="presets" aria-label="Construction previews">
+<button data-site="0">Bare surface</button><button data-site="1">Outpost</button><button data-site="2">Complex</button>
+</div>
 <div id="actions">
-<button id="single"><b>+1</b><small id="price"></small></button>
+<button id="single"><b id="one">+1</b><small id="price"></small></button>
 <button id="hold"><b id="upgrade">Hold to upgrade</b><small id="target"></small></button>
 </div>
 <nav><button id="industry"><svg><use href="#grid"/></svg>Industry</button><button id="abyss"><svg><use href="#hole"/></svg>Abyss</button><button id="research"><svg><use href="#lab"/></svg>Research</button></nav>

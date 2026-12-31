@@ -104,10 +104,10 @@ void main(){
  float deckH=base/.902;
  vec2 d=vec2(uv0.x,pix.y/deckH);
  vec3 c=vec3(0.);
- if(d.y>.67)c=hole(q);
+ if(d.y>.47)c=hole(q);
  if(d.y<1.){
   vec3 b=texture2D(deck,d).rgb;
-  float coverage=max(1.-smoothstep(.67,.75,d.y),smoothstep(.004,.092,max(b.r,b.b)));
+  float coverage=max(1.-smoothstep(.47,.525,d.y),smoothstep(.001,.045,max(b.r,b.b)));
   float heat=max(0.,b.r-b.b);
   float flow=cloud(d*vec2(3.,.53)+vec2(0.,time*.19));
   b+=vec3(1.,.39,.095)*heat*heat*(flow-.37)*1.5;

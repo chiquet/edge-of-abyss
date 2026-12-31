@@ -2,6 +2,12 @@
 
 This is a retrospective summary from the conversation, not an independently audited release log.
 
+## Visual Lab 1.3 · Construction study
+- Added a neutral opening view and tap-away deselection. Removed nearest-building selection outside the traced outlines.
+- Added a bare surface, a small outpost and a developed complex, with per-site levels, reset and milestone structures.
+- Added shuttle flights, bridge traffic, blinking beacons and exhaust. The extraction stream starts with the siphon.
+- Updated the fallback, offline packer and station interaction tests.
+
 ## Visual Lab 1.2 · Fixed Matter station
 - Replaced the rotating terrace with a fixed industrial vista and a holographic selection overlay.
 - Added direct silhouette selection, a charge line and local upgrade lighting. Kept swipe, list and keyboard navigation.

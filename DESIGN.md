@@ -2,6 +2,14 @@
 
 This document distills the project discussion through prototype v0.5 (December 29, 2026). It is a handoff, not a verbatim transcript. User-approved design direction takes precedence over provisional prototype parameters and assistant suggestions.
 
+## Visual Lab 1.3 · Building the Matter station
+
+Start without a selection. Tapping a built silhouette shows the hologram. Tapping outside clears it, including over the black hole. Tapping the black hole again opens the launch preview. Swipes and the Industry list also reach empty sites. With no selection the footer switches between three independent sets of levels. All three share the lab's simulated balance and research. Settings can restore the current layout to its starting levels.
+
+The default complex preserves the 1.2 composition. Open with #zero for bare rock or #outpost for a small working site. For this study the kinetic siphon must be built first. Level one places a structure and its foundation. Levels 10, 25, 50 and 100 add service decks, elevated walkways, vent stacks and relay dishes respectively. Later milestones add equipment density. With all facilities present the station gains continuous industrial walls, bridge traffic and the foreground observation deck.
+
+A generated basalt vista underlies the incomplete districts. The renderer rebuilds its texture when construction changes. Moving traffic, warning lights and exhaust follow the motion setting. These are visual trials, separate from saved campaign progression.
+
 ## Visual Lab 1.2 · Fixed Matter station
 
 The player looks across an industrial canyon toward the kinetic siphon. Eight production facilities including the siphon and one supporting reactor occupy permanent locations. Tap a structure or its marker to select it. Horizontal swipes and arrows move only the cyan outline and callout. Industry still offers a list. Milestones light the selected district without moving or enlarging the architecture.

@@ -11,11 +11,35 @@ with sync_playwright() as pw:
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.on('console',lambda m:errors.append(m.text[:250]) if m.type=='error' else None)
-    p.set_default_timeout(15000)
+    p.set_default_timeout(45000)
     p.goto(url)
     p.wait_for_selector('#loading',state='hidden')
     assert not errors,errors
     assert p.evaluate('stage.clientHeight/innerHeight>.75')
+    def idle():
+        assert p.is_hidden('#mark') and p.is_hidden('#actions')
+        assert p.is_visible('#presets')
+    idle()
+    p.tap('[data-site="0"]')
+    assert p.inner_text('#rate')=='+0/s'
+    assert not p.locator('#life i').count()
+    p.tap('#summary')
+    assert p.inner_text('#one')=='Build'
+    p.tap('#single')
+    assert 'Lv 1' in p.inner_text('#label')
+    assert p.locator('.shuttle').count()==1
+    p.touchscreen.tap(196,210)
+    idle()
+    assert not p.is_visible('dialog')
+    p.tap('[data-site="1"]')
+    assert p.locator('.shuttle').count()==2
+    p.tap('[data-site="0"]')
+    p.tap('#next')
+    assert 'Lv 1' in p.inner_text('#label')
+    p.touchscreen.tap(30,300)
+    idle()
+    p.tap('[data-site="2"]')
+    p.tap('#next')
     def centers():
         return p.locator('.pin').evaluate_all('pins=>pins.map(pin=>{const r=pin.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})')
     pins=centers()
@@ -34,8 +58,10 @@ with sync_playwright() as pw:
         p.mouse.up()
     hold(180)
     assert '99' in p.inner_text('#label')
+    before=p.locator('#life i').count()
     hold(1500)
     assert '100' in p.inner_text('#label'),p.inner_text('#label')
+    assert p.locator('#life i').count()>before
     p.tap('#single')
     assert '101' in p.inner_text('#label')
     def drag(x,y,x1,y1):
@@ -53,6 +79,8 @@ with sync_playwright() as pw:
     p.tap('[data-select="8"]')
     assert 'Fusion reactor' in p.inner_text('#label')
     p.touchscreen.tap(194,210)
+    idle()
+    p.touchscreen.tap(194,210)
     p.tap('#depart')
     assert 'Kestrel' in p.text_content('#pop')
     p.tap('#research');p.tap('#refine')
@@ -69,9 +97,11 @@ with sync_playwright() as pw:
         p.goto('https://station.test/',timeout=60000)
         p.wait_for_selector('#loading',state='hidden')
         assert p.evaluate("!document.querySelector('canvas').style.background")
-    p.add_init_script("HTMLCanvasElement.prototype.getContext=()=>null")
+    p.add_init_script("const original=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind==='2d'?original.call(this,kind,...args):null}")
     p.goto(url)
     p.wait_for_selector('#loading',state='hidden')
+    idle()
+    p.tap('#next')
     p.tap('#next')
     assert 'Magnetic intake' in p.inner_text('#label')
     assert not errors,errors

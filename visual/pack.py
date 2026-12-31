@@ -13,17 +13,19 @@ for n in range(0 if station else 3):
     name = f'still{n}.jpg'
     page = page.replace(name,url(name,'image/jpeg'))
 js = (base/'engine.js').read_text().replace('export async','async')
-asset='station/foundry.png' if station else 'deck.png'
-js = js.replace("new URL(station?'./station/foundry.png':'./deck.png',import.meta.url).href","'deck.png'")
+if not station:
+    js = js.replace('./deck.png',url('deck.png','image/png'))
 js = js.replace('./three.module.min.js',url('three.module.min.js','text/javascript'))
 js = js.replace('./sky.js',url('sky.js','text/javascript'))
-js = js.replace('deck.png',url(asset,'image/png'))
+
 page = page.replace("await import('./lab.js')", "await startView()")
 page = page.replace('<script type="module">','<script type="module">\n'+js+'\n')
 if station:
     css = (base/'station/station.css').read_text()
     page = page.replace('<link rel="stylesheet" href="station.css">','<style>'+css+'</style>')
     works = (base/'station/works.js').read_text().replace('export function','function')
+    for file in ['foundry.png','basalt.png']:
+        works = works.replace(file,url('station/'+file,'image/png'))
     controls = (base/'station/controls.js').read_text().split('\n',2)[2]
     controls = controls.replace('station.jpg',url('station/station.jpg','image/jpeg'))
     page = page.replace('<script type="module" src="controls.js"></script>',

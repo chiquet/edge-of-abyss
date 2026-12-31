@@ -1,5 +1,10 @@
 # Backlog — Edge of Abyss
 
+## Visual Lab 1.3
+- [ ] On a phone, compare the visibility of construction milestones with and without the hologram. Check if the relay dish and exhaust compete with the siphon.
+- [ ] Refine the seams between partially constructed districts and terrain. Consider unique late-game architecture for each facility.
+- [ ] Evaluate frame pacing and battery use with traffic and exhaust active before campaign integration.
+
 ## Visual Lab 1.2
 - [ ] Playtest the fixed layout on a phone. Check whether adjacent districts are easy to select with a thumb and whether the hologram obscures the stream.
 - [ ] Compare clean view with the full overlay for atmosphere and readability. Check sustained frame rate and heat.

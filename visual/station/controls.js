@@ -2,7 +2,11 @@ import {startView} from '../engine.js'
 import {works} from './works.js'
 const $=id=>document.getElementById(id),dialog=document.querySelector('dialog')
 const list=['Kinetic siphon','Magnetic intake','Mass separator','Plasma refinery','Molecular forge','Compression plant','Atomic assembler','Singularity press','Fusion reactor']
-const levels=[142,99,74,49,44,24,14,9,50],rates=[3,5,7,12,15,28,52,98]
+const presets=[Array(9).fill(0),[10,1,1,0,0,0,0,0,1],[142,99,74,49,44,24,14,9,50]]
+const sites=presets.map(levels=>levels.slice())
+let site=location.hash==='#zero'?0:location.hash==='#outpost'?1:2
+let levels=sites[site]
+const rates=[3,5,7,12,15,28,52,98]
 const milestones=[10,25,50,100,250,500,750,1000]
 const fmt=n=>new Intl.NumberFormat('en',{notation:'compact',maximumSignificantDigits:3}).format(n)
 const next=i=>milestones.find(n=>n>levels[i])??levels[i]+250
@@ -10,8 +14,9 @@ const yieldAt=(i,n)=>rates[i]*n*2**milestones.filter(m=>m<=n).length*100
 const income=()=>rates.reduce((total,_,i)=>total+yieldAt(i,levels[i]),0)*bonus
 const tier=i=>milestones.filter(n=>levels[i]>=n).length
 const cost=(i,n)=>Math.round(1800000*(1+i*.06)*(1+levels[i]/300)*n)
-let funds=1.42e9,matter=128,bonus=1,current=0,sheet='',hold=null,gesture=null,impact=-1000
+let funds=1.42e9,matter=128,bonus=1,current=null,sheet='',hold=null,gesture=null,impact=-1000
 const model={
+ get levels(){return levels},clear:()=>select(null),
  get name(){return list[current]},get level(){return levels[current]},
  get index(){return current},get charging(){return !!hold},get impact(){return impact},
  get power(){return Math.min(1,Math.log2(income()/1e6+1)*.24)},
@@ -43,16 +48,29 @@ function update(){
  $('balance').textContent=fmt(funds)
  $('rate').textContent='+'+fmt(income())+'/s'
  $('matterCount').textContent=fmt(matter)
+ document.querySelectorAll('[data-buy]').forEach(b=>b.disabled=cost(+b.dataset.buy,1)>funds||(!levels[0]&&b.dataset.buy!=='0'))
+ if(current===null)return
  const i=current,n=next(i)-levels[i]
  $('single').disabled=cost(i,1)>funds
  $('hold').disabled=cost(i,n)>funds
- document.querySelectorAll('[data-buy]').forEach(b=>b.disabled=cost(+b.dataset.buy,1)>funds)
+
 }
 function label(i){
+ if(!levels[i])return !levels[0]&&i?'Requires kinetic siphon':'Unbuilt · Select to construct'
  return i===8?'Power grid · '+levels[i]*12+' MW':fmt(yieldAt(i,levels[i])*bonus)+'/s · '+(yieldAt(i,levels[i])*bonus/income()*100).toFixed(1)+'% of output'
 }
 function show(){
- const i=current
+ const i=current,idle=i===null
+ $('actions').hidden=idle
+ $('presets').hidden=!idle
+ if(idle){
+  document.querySelectorAll('[data-site]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.site===site))
+  $('label').textContent=levels[0]?'Matter station':'Unclaimed basin'
+  $('detail').textContent=levels[0]?'Tap a facility or swipe to select':'Tap here to build the siphon'
+  update()
+  return
+ }
+ $('one').textContent=levels[i]?'+1':'Build'
  $('label').innerHTML=list[i]+'<em>Lv '+levels[i]+'</em>'
  $('detail').textContent=label(i)
  $('price').textContent=fmt(cost(i,1))+' ▦'
@@ -61,10 +79,23 @@ function show(){
 }
 function select(i){
  cancel()
- current=(i+list.length)%list.length
+ current=i===null?null:(i+list.length)%list.length
+ if(!levels[0]&&current!==null)current=0
  view.focus();show()
 }
+function cycle(step){
+ select(current===null?(step>0?0:list.length-1):current+step)
+}
+for(const button of document.querySelectorAll('[data-site]')){
+ button.onclick=()=>{
+  site=+button.dataset.site
+  levels=sites[site]
+  impact=-1000
+  select(null)
+ }
+}
 function buy(i,n){
+ if(i===null||(!levels[0]&&i))return
  const price=cost(i,n)
  if(funds<price)return
  funds-=price
@@ -122,8 +153,8 @@ control.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e
 control.onkeyup=cancel
 window.addEventListener('blur',cancel)
 document.addEventListener('visibilitychange',cancel)
-$('prev').onclick=()=>select(current-1)
-$('next').onclick=()=>select(current+1)
+$('prev').onclick=()=>cycle(-1)
+$('next').onclick=()=>cycle(1)
 $('single').onclick=()=>buy(current,1)
 function overview(){
  $('body').innerHTML=list.map((name,i)=>'<div class="row '+(i===current?'active':'')+'"><button data-select="'+i+'">'+name+' · '+levels[i]+'<small>'+label(i)+'</small></button><button class="mini" data-buy="'+i+'">+1 · '+fmt(cost(i,1))+'</button></div>').join('')
@@ -131,12 +162,12 @@ function overview(){
 }
 function open(id){
  cancel();sheet=id
- document.querySelector('h2').textContent={industry:'Station overview',abyss:'Abyss · Depth 01',research:'Research',settings:'Visual Lab 1.2'}[id]
+ document.querySelector('h2').textContent={industry:'Station overview',abyss:'Abyss · Depth 01',research:'Research',settings:'Visual Lab 1.3'}[id]
  const body=$('body')
  if(id==='industry')overview()
  if(id==='abyss'){
   body.innerHTML='<p>Accretion Zone · Radiation detected</p><div class="row"><span>Kestrel · Bulwark<small>Capt. Reyes · 100 hull</small></span><span class="accent">4 cargo</span></div><p>Visual trial · Preview a departure from the station.</p><button class="solid" id="depart">Preview launch</button>'
-  $('depart').disabled=!view.launch
+  $('depart').disabled=!view.launch||!levels[0]
   $('depart').onclick=()=>{dialog.close();view.launch?.()}
  }
  if(id==='research'){
@@ -144,7 +175,8 @@ function open(id){
   $('refine').onclick=()=>{matter-=30;bonus*=1.5;show();view.refresh();dialog.close()}
  }
  if(id==='settings'){
-  body.innerHTML='<p>Visual trial · Simulated resources reset on reload. Tap a district or swipe sideways to move the hologram. Swipe up for all facilities. Tap the black hole to prepare a flight.</p><div class="row"><span>Matter station</span><span id="status"></span></div><button class="solid" id="pause"></button><button class="solid" id="clean">Unobstructed view</button>'
+  body.innerHTML='<p>Visual trial · Simulated resources reset on reload. Tap a district or swipe sideways to move the hologram. Swipe up for all facilities. Tap empty space to clear selection. Switch sites to compare construction. Upgrades stay with each site and share one resource pool.</p><div class="row"><span>Matter station</span><span id="status"></span></div><button class="solid" id="pause"></button><button class="solid" id="clean">Unobstructed view</button><button class="solid" id="resetSite">Restore current site to starting levels</button>'
+  $('resetSite').onclick=()=>{levels=sites[site]=presets[site].slice();select(null);dialog.close()}
   const refresh=()=>{$('status').textContent=$('fps').textContent;$('pause').textContent=view.paused?'Resume motion':'Pause motion'}
   refresh()
   $('pause').disabled=!view.pause
@@ -155,7 +187,7 @@ function open(id){
 }
 function clean(){return document.querySelector('main').classList.contains('clean')}
 $('options').onclick=()=>clean()?document.querySelector('main').classList.remove('clean'):open('settings')
-$('summary').onclick=()=>open('industry')
+$('summary').onclick=()=>!levels[0]&&current===null?select(0):open('industry')
 for(const id of ['industry','abyss','research'])$(id).onclick=()=>open(id)
 $('close').onclick=()=>dialog.close()
 dialog.onclose=()=>{if(!dialog.open)sheet=''}
@@ -185,7 +217,7 @@ for(const id of ['stage','focus','grip']){
   if(Math.max(Math.abs(dx),Math.abs(dy))>32){
    suppress=true;setTimeout(()=>suppress=false,250)
    if(id==='grip'){if(dy>32)dialog.close();return}
-   if(Math.abs(dx)>Math.abs(dy))select(current+(dx<0?1:-1))
+   if(Math.abs(dx)>Math.abs(dy))cycle(dx<0?1:-1)
    else if(dy<0)open('industry')
   }else if(id==='stage'){
    const rect=el.getBoundingClientRect()
@@ -196,8 +228,8 @@ for(const id of ['stage','focus','grip']){
 }
 window.addEventListener('keydown',e=>{
  if(dialog.open)return
- if(e.key==='Escape')document.querySelector('main').classList.remove('clean')
- if(e.key==='ArrowLeft'||e.key==='ArrowRight')select(current+(e.key==='ArrowLeft'?-1:1))
+ if(e.key==='Escape'){document.querySelector('main').classList.remove('clean');select(null)}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')cycle(e.key==='ArrowLeft'?-1:1)
  if(e.key==='ArrowUp')open('industry')
 })
 show()
@@ -214,6 +246,12 @@ function still(){
  $('loading').hidden=true
  stats.textContent='Still · WebGL 2 unavailable'
  view.paused=true
+ view.motion()
+ if(view.surface.getContext('2d')){
+  view.surface.style.top='auto'
+  view.surface.style.maskImage='linear-gradient(transparent,#000 18%)'
+  canvas.after(view.surface)
+ }
  function layout(){
   const w=canvas.clientWidth,h=canvas.clientHeight
   view.layout(w,h,.705*h,Math.min(w*.273,h*.159),.902*h*.445,1)
@@ -222,5 +260,6 @@ function still(){
  new ResizeObserver(layout).observe(canvas)
  layout()
 }
+await view.prepare()
 if(!document.querySelector('canvas').getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:false}))still()
 else try{await startView(view)}catch(error){console.error(error);still()}

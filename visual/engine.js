@@ -40,9 +40,9 @@ const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPrefe
 renderer.autoClear=false
 const world=new T.Scene(),sky=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,5000)
 camera.position.set(0,station?680:320,1000);camera.lookAt(0,0,0)
-const deck=await new T.TextureLoader().loadAsync(new URL(station?'./station/foundry.png':'./deck.png',import.meta.url).href)
+const deck=station ? new T.CanvasTexture(station.surface) : await new T.TextureLoader().loadAsync(new URL('./deck.png',import.meta.url).href)
 const uniforms={size:new T.Vector2(),layout0:new T.Vector4(),time:0,gain,phase,tint:new T.Vector3(),hot:new T.Vector3(),grain:texture(),deck}
-if(station)uniforms.target=station.light=V()
+if(station){uniforms.target=station.light=V();station.upload=()=>{deck.needsUpdate=true}}
 const u=Object.fromEntries(Object.entries(uniforms).map(([key,value])=>[key,{value}]))
 sky.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({defines:station?{FOUNDRY:1}:{},uniforms:u,vertexShader,fragmentShader,depthWrite:false,depthTest:false})))
 const source=new T.PointLight(0xff9632,12000,200,1.7),rim=new T.DirectionalLight(0xffca8a,3.6)
@@ -296,6 +296,7 @@ function resize(){
 }
 function tick(){
  if(station){
+  rig.visible=station.online
   station.frame(t,camera,paused)
   source.position.copy(heart)
  }
@@ -336,7 +337,7 @@ function animate(now){
  }
 }
 function pauseUI(){
- if(station){station.paused=paused;dirty=true;stamp=frames=0;return}
+ if(station){station.paused=paused;station.motion();dirty=true;stamp=frames=0;return}
  $('symbol').setAttribute('d',paused?'M8 5L18 12L8 19Z':'M9 6v12m6-12v12')
  $('pause').setAttribute('aria-label',paused?'Play motion':'Pause motion')
  $('stats').textContent=paused?'Still':'FPS';dirty=true;stamp=frames=0
