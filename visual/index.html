@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090e">
+<link rel="icon" href="data:,">
+<title>Edge of Abyss · Visual Lab 1.0</title>
+<style>
+*{box-sizing:border-box}
+:root{--c:#ffac5e;--tint:#ff8826;--tone:255,151,56;--line:#ffffff20;color-scheme:dark}
+body{margin:0;background:#06070a;color:#f9f6ed;font:14px/1.4 system-ui,sans-serif;overflow:hidden}
+main{height:100vh;height:100dvh;display:flex;flex-direction:column}
+#stage{position:relative;min-height:0;flex:1;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#241718,#030408 70%)}
+canvas{position:absolute;display:block;width:100%;height:100%;inset:0}
+header{position:absolute;inset:0 0 auto;padding:calc(env(safe-area-inset-top) + 20px) clamp(16px,3vw,42px) 46px;background:linear-gradient(#050609d9,transparent);display:flex;align-items:center;gap:12px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5;flex:none}
+#mark{height:38px;width:38px;color:var(--c)}
+h1{font:600 14px system-ui;letter-spacing:.22em;margin:0 0 3px;white-space:nowrap}
+small,output,.data{font:11px/1.45 ui-monospace,'SFMono-Regular',monospace;letter-spacing:.12em;text-transform:uppercase}
+small{color:#b8b7b8}
+button{background:none;color:inherit;border:0;cursor:pointer;touch-action:manipulation;font:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+header button{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;width:40px;height:40px;background:#09090e85}
+#stats{margin-left:auto;border:0;border-radius:4px;width:auto;color:#ccced3;font-size:10px;gap:7px}
+#stats:before{content:'';border-radius:50%;height:5px;width:5px;background:var(--c);box-shadow:0 0 9px var(--c)}
+#readout{position:absolute;top:calc(env(safe-area-inset-top) + 74px);right:3vw;padding:10px 14px;background:#05070be8;border:1px solid #ffffff30;text-align:right;color:#dadde4;line-height:1.8;border-radius:6px;white-space:pre-line}
+footer{background:#0a0b0f;border-top:1px solid #ffffff26;padding:18px max(16px,env(safe-area-inset-left)) calc(18px + env(safe-area-inset-bottom));box-shadow:0 -16px 60px #06070a;position:relative}
+.console{margin:auto;max-width:1050px;display:flex;gap:36px;align-items:center}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:1.65}
+nav button{display:flex;align-items:center;gap:11px;border-radius:7px;padding:14px;border:1px solid #ffffff1f;background:#111217;text-align:left;color:#b3b4bc;transition:background .3s}
+nav small{display:block;font-size:10px;letter-spacing:.1em;color:#8f9099;margin-bottom:2px}
+nav b{font-weight:550;letter-spacing:.02em}
+nav svg{width:30px;height:30px;stroke-width:1.25;color:var(--icon)}
+nav [aria-pressed=true]{background:linear-gradient(115deg,rgba(var(--tone),.18),rgba(var(--tone),.035));border-color:var(--c);color:white}
+nav [aria-pressed=true] small{color:var(--c)}
+nav button:hover,header button:hover{background-color:#ffffff12}
+.control{flex:1;min-width:220px}
+label{display:flex;justify-content:space-between;align-items:baseline;color:#bbbcc5}
+output{font-size:15px;color:var(--c)}
+input{display:block;width:100%;height:31px;-webkit-appearance:none;appearance:none;background:transparent;margin:1px 0 0;cursor:pointer;accent-color:var(--c);touch-action:pan-y}
+input::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,var(--c) var(--p),#343541 var(--p));border-radius:4px}
+input::-webkit-slider-thumb{-webkit-appearance:none;height:17px;width:17px;border-radius:50%;margin-top:-6.5px;background:var(--c);box-shadow:0 0 14px rgba(var(--tone),.6);border:3px solid #fff8eb}
+#loading{position:absolute;inset:42% 12% auto;text-align:center;color:var(--c);background:#06080ed6;padding:12px}
+#caption{position:absolute;bottom:0;left:0;right:0;padding:64px clamp(18px,3vw,42px) 18px;background:linear-gradient(transparent,#06070ae0);pointer-events:none;text-shadow:0 2px 8px black}
+#caption small{color:var(--c);display:flex;align-items:center;gap:8px}
+#caption small:before{content:'';background:var(--c);width:25px;height:1px}
+#caption strong{font-size:clamp(22px,2.6vw,33px);font-weight:450;letter-spacing:-.025em}
+main.clear footer,main.clear #caption,main.clear header>*:not(#clean){display:none}
+main.clear #clean{margin-left:auto;opacity:.6}
+@media(max-width:820px){
+ .console{display:block}nav button{padding:9px 4px;display:grid;place-items:center;text-align:center;gap:4px;font-size:13px}
+ nav small{display:none}nav svg{width:25px;height:25px}
+ footer{padding-top:13px;padding-bottom:calc(9px + env(safe-area-inset-bottom))}.control{margin-top:11px}
+ header{gap:7px;padding-top:calc(12px + env(safe-area-inset-top))}header button{width:36px;height:36px}
+ h1{font-size:11px;letter-spacing:.16em}small,.data{font-size:10px}#mark{width:30px;height:30px}
+ #caption{padding-bottom:11px}#stats{font-size:9px;letter-spacing:0;padding:2px;gap:4px}
+}
+@media(max-height:540px){footer{padding:5px 10px}.console{display:flex;gap:12px}.control{min-width:115px;margin:0}nav button{display:block;text-align:center;padding:10px 2px}nav small,nav svg,#caption{display:none}header{padding:5px 14px 10px}#mark{height:28px}}
+</style>
+</head>
+<body>
+<main>
+<div id="stage">
+<canvas aria-label="Black hole and active extraction station"></canvas>
+<header>
+<svg id="mark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="12"/><path d="M9 15a14 14 0 0 1 25 3M6 23a14 14 0 0 0 24 6"/><ellipse cx="20" cy="20" rx="20" ry="3.6" transform="rotate(-24 20 20)"/></svg>
+<div><h1>EDGE OF ABYSS</h1><small>Visual lab / 1.0</small></div>
+<button id="stats" class="data" aria-expanded="false" title="Rendering details">FPS</button>
+<button id="pause" aria-label="Pause motion"><svg viewBox="0 0 24 24"><path id="symbol" d="M9 6v12m6-12v12" stroke-width="3"/></svg></button>
+<button id="clean" aria-label="Toggle unobstructed view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+</header>
+<div class="data" id="readout" hidden></div>
+<div id="caption" aria-live="polite"><small id="era">01 / The Harvest</small><strong id="name">Kinetic siphon</strong></div>
+<div id="loading" class="data">Bringing collectors online…</div>
+</div>
+<footer><div class="console">
+<nav aria-label="Extraction stage">
+<button aria-pressed="true" style="--icon:#ffac5e"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="9"/><ellipse rx="16" ry="4" cx="16" cy="16" transform="rotate(-32 16 16)"/><path d="M6 10a12 12 0 0 1 16-4m-12 20a12 12 0 0 0 16-4"/></svg><span><small>Phase I</small><b>Matter</b></span></button>
+<button aria-pressed="false" style="--icon:#ff5956"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="6"/><path d="M16 2v5m0 18v5M2 16h5m18 0h5M6 6l4 4m12 12 4 4M6 26l4-4m12-12 4-4M11 4l1 2m8 20 1 2M4 21l2-1m20-8 2-1M4 11l2 1m20 8 2 1M11 28l1-2m8-20 1-2"/></svg><span><small>Phase II</small><b>Radiation</b></span></button>
+<button aria-pressed="false" style="--icon:#c59aff"><svg viewBox="0 0 32 32"><path d="M16 1 26 16 16 31 6 16Z M16 7v18M2 16q14-16 28 0-14 16-28 0Z"/><circle cx="16" cy="16" r="4"/></svg><span><small>Phase III</small><b>Occult</b></span></button>
+</nav>
+<div class="control"><label for="amount"><span class="data">Extraction intensity</span><output id="value">72%</output></label>
+<input type="range" min="0" max="100" value="72" id="amount" style="--p:72%"></div>
+</div></footer>
+</main>
+<script type="module">
+const screenCanvas=document.querySelector('canvas')
+function stills(){
+ const find=id=>document.getElementById(id)
+ find('loading').hidden=true
+ find('stats').textContent='Stills'
+ find('stats').disabled=true
+ find('pause').style.display=find('clean').style.display='none'
+ document.querySelector('.control').innerHTML='<small>Still preview · WebGL 2 needed for motion</small>'
+ const photos=['still0.jpg','still1.jpg','still2.jpg']
+ const tabs=[...document.querySelectorAll('nav button')]
+ const show=i=>{
+  screenCanvas.style.background='center / contain no-repeat url('+photos[i]+')'
+  find('name').textContent=['Kinetic siphon','Radiation array','Occult conduit'][i]
+  find('era').textContent=['01 / The Harvest','02 / The Crown','03 / The Communion'][i]
+  document.documentElement.style.setProperty('--c',tabs[i].style.getPropertyValue('--icon'))
+  document.documentElement.style.setProperty('--tone',['255,151,56','255,58,54','181,93,255'][i])
+  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ }
+ tabs.forEach((b,i)=>b.onclick=()=>show(i));show(0)
+}
+if(!screenCanvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'}))stills()
+else try{await import('./lab.js')}catch(error){console.error(error);stills()}
+</script></body></html>

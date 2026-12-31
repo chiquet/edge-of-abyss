@@ -2,6 +2,14 @@
 
 This document distills the project discussion through prototype v0.5 (December 29, 2026). It is a handoff, not a verbatim transcript. User-approved design direction takes precedence over provisional prototype parameters and assistant suggestions.
 
+## Visual Lab 1.0 · visual/index.html
+
+A standalone rendering experiment. It does not read or write game saves. Kinetic harvesting uses orange induction coils and orbital debris. The radiation era uses red light and a rotating collector array. In the occult era, violet threads emerge from the shadow and meet inside a moving armillary sphere. Keep the source, extraction path and receiver visible together.
+
+Three.js r160 and WebGL 2 render the three-dimensional collectors, moving debris, spline ribbons and light over a fixed illustrated station deck. The GLSL sky approximates gravitational lensing for a fixed view. The slider varies stream strength, particle count, motion and light. The renderer adapts resolution, stops drawing while hidden and starts paused for reduced motion. Devices without WebGL 2 can switch between still captures.
+
+Serve the repository over HTTP and open /visual/. Run python tests/visual.py against port 3000 or pass the URL as an argument. Build a single offline file with python visual/pack.py output.html.
+
 ## v0.7 · Integrated playtest
 
 The main HTML uses the Lab 02 crewed expedition rules below. The same eight factories finance launches, hull repairs, ship construction, ranks and lane expansion. Production continues during an expedition. The roster and equipment are locked until return. Research spends recovered exotic matter on a permanent 1.5× production boost per step. Factory costs stay fixed. Exposure, new damage, cargo, equipment losses and captain logs persist through reloads.

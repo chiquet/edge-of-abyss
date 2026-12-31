@@ -2,6 +2,10 @@
 
 This is a retrospective summary from the conversation, not an independently audited release log.
 
+## Visual Lab 1.0 · separate preview
+- Added the orange kinetic siphon, red radiation array and purple occult conduit with animated accretion, a live intensity control, pause, unobstructed view and rendering diagnostics.
+- Added an offline packager and still previews for browsers without WebGL 2. The live campaign remains unchanged.
+
 ## v0.7 · Integrated preview
 - Combined the eight-factory economy with crewed expeditions, equipment risk, exposure and variable crew reports in index.html.
 - Added depth-based costs, industrial gate requirements, permanent refining research and a per-flight breakdown of recovered resources, launch fee and repair liability.

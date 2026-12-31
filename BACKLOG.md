@@ -1,5 +1,9 @@
 # Backlog — Edge of Abyss
 
+## Visual Lab 1.0
+- [ ] Check motion, heat and readability on a real iPhone across all three phases. Test at low and high intensity before integrating with game production.
+- [ ] Determine when extraction changes phase and how much of the portrait display the station needs alongside the economy controls.
+
 ## v0.7 playtest
 - [ ] Compare the opportunity cost of refining versus saving exotic matter for another lane. Check repeat farming of shallow investigations.
 - [ ] Test whether adding ships helps enough to justify the combined repair bill. Review sharp rank cost jumps near factory unlocks.
