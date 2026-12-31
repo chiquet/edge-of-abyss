@@ -1,5 +1,9 @@
 # Backlog — Edge of Abyss
 
+## Visual Lab 1.4
+- [ ] Review how the retaining walls meet the terrain on a phone, especially before the magnetic intake and processing platforms are installed.
+- [ ] Decide the campaign requirements for the next facility. The visual study opens it at level one.
+
 ## Visual Lab 1.3
 - [ ] On a phone, compare the visibility of construction milestones with and without the hologram. Check if the relay dish and exhaust compete with the siphon.
 - [ ] Refine the seams between partially constructed districts and terrain. Consider unique late-game architecture for each facility.

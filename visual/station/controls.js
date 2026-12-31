@@ -2,7 +2,11 @@ import {startView} from '../engine.js'
 import {works} from './works.js'
 const $=id=>document.getElementById(id),dialog=document.querySelector('dialog')
 const list=['Kinetic siphon','Magnetic intake','Mass separator','Plasma refinery','Molecular forge','Compression plant','Atomic assembler','Singularity press','Fusion reactor']
-const presets=[Array(9).fill(0),[10,1,1,0,0,0,0,0,1],[142,99,74,49,44,24,14,9,50]]
+// Production IDs and costs stay stable. The reactor is a non-producing facility.
+const order=[0,8,1,2,3,4,5,6,7]
+const frontier=()=>order.find(i=>!levels[i])
+const unlocked=i=>!!levels[i]||i===frontier()
+const presets=[Array(9).fill(0),[10,0,0,0,0,0,0,0,1],[142,99,74,49,44,24,14,9,50]]
 const sites=presets.map(levels=>levels.slice())
 let site=location.hash==='#zero'?0:location.hash==='#outpost'?1:2
 let levels=sites[site]
@@ -25,7 +29,7 @@ const model={
   pop.textContent=msg
   pop.animate([{opacity:1},{opacity:1,offset:.6},{opacity:0}],{duration:1200})
  },
- stage:tier,select,abyss:()=>open('abyss'),
+ order,stage:tier,select,abyss:()=>open('abyss'),
  track(p){
 
   if(model.spark){
@@ -48,7 +52,7 @@ function update(){
  $('balance').textContent=fmt(funds)
  $('rate').textContent='+'+fmt(income())+'/s'
  $('matterCount').textContent=fmt(matter)
- document.querySelectorAll('[data-buy]').forEach(b=>b.disabled=cost(+b.dataset.buy,1)>funds||(!levels[0]&&b.dataset.buy!=='0'))
+ document.querySelectorAll('[data-buy]').forEach(b=>b.disabled=cost(+b.dataset.buy,1)>funds||!unlocked(+b.dataset.buy))
  if(current===null)return
  const i=current,n=next(i)-levels[i]
  $('single').disabled=cost(i,1)>funds
@@ -56,7 +60,7 @@ function update(){
 
 }
 function label(i){
- if(!levels[i])return !levels[0]&&i?'Requires kinetic siphon':'Unbuilt · Select to construct'
+ if(!levels[i])return unlocked(i)?'Next construction site':'Requires '+list[order[order.indexOf(i)-1]]
  return i===8?'Power grid · '+levels[i]*12+' MW':fmt(yieldAt(i,levels[i])*bonus)+'/s · '+(yieldAt(i,levels[i])*bonus/income()*100).toFixed(1)+'% of output'
 }
 function show(){
@@ -65,11 +69,15 @@ function show(){
  $('presets').hidden=!idle
  if(idle){
   document.querySelectorAll('[data-site]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.site===site))
-  $('label').textContent=levels[0]?'Matter station':'Unclaimed basin'
-  $('detail').textContent=levels[0]?'Tap a facility or swipe to select':'Tap here to build the siphon'
+  const id=frontier()
+  $('label').textContent=id===undefined?'Matter station':'Build '+list[id].toLowerCase()
+  $('detail').textContent=id===undefined?'Tap a facility or swipe to select':'Site 0'+(order.indexOf(id)+1)+' / 09 · Tap to survey'
+  $('summary').setAttribute('aria-label',id===undefined?'Open station overview':'Survey '+list[id])
+
   update()
   return
  }
+ $('summary').setAttribute('aria-label','Open station overview')
  $('one').textContent=levels[i]?'+1':'Build'
  $('label').innerHTML=list[i]+'<em>Lv '+levels[i]+'</em>'
  $('detail').textContent=label(i)
@@ -78,13 +86,15 @@ function show(){
  update()
 }
 function select(i){
+ if(i!==null&&!unlocked(i))return
  cancel()
- current=i===null?null:(i+list.length)%list.length
- if(!levels[0]&&current!==null)current=0
+ current=i
  view.focus();show()
 }
 function cycle(step){
- select(current===null?(step>0?0:list.length-1):current+step)
+ const choices=order.filter(unlocked)
+ const from=current===null?(step>0?-1:0):choices.indexOf(current)
+ select(choices[(from+step+choices.length)%choices.length])
 }
 for(const button of document.querySelectorAll('[data-site]')){
  button.onclick=()=>{
@@ -95,7 +105,7 @@ for(const button of document.querySelectorAll('[data-site]')){
  }
 }
 function buy(i,n){
- if(i===null||(!levels[0]&&i))return
+ if(i===null||!unlocked(i))return
  const price=cost(i,n)
  if(funds<price)return
  funds-=price
@@ -157,12 +167,16 @@ $('prev').onclick=()=>cycle(-1)
 $('next').onclick=()=>cycle(1)
 $('single').onclick=()=>buy(current,1)
 function overview(){
- $('body').innerHTML=list.map((name,i)=>'<div class="row '+(i===current?'active':'')+'"><button data-select="'+i+'">'+name+' · '+levels[i]+'<small>'+label(i)+'</small></button><button class="mini" data-buy="'+i+'">+1 · '+fmt(cost(i,1))+'</button></div>').join('')
+ $('body').innerHTML=order.map(i=>{
+  const locked=!unlocked(i)
+  const action=locked?'Locked':(levels[i]?'+1':'Build')+' · '+fmt(cost(i,1))
+  return '<div class="row '+(i===current?'active':'')+'"><button data-select="'+i+'" '+(locked?'disabled':'')+'>'+list[i]+' · '+levels[i]+'<small>'+label(i)+'</small></button><button class="mini" data-buy="'+i+'">'+action+'</button></div>'
+ }).join('')
  update()
 }
 function open(id){
  cancel();sheet=id
- document.querySelector('h2').textContent={industry:'Station overview',abyss:'Abyss · Depth 01',research:'Research',settings:'Visual Lab 1.3'}[id]
+ document.querySelector('h2').textContent={industry:'Station overview',abyss:'Abyss · Depth 01',research:'Research',settings:'Visual Lab 1.4'}[id]
  const body=$('body')
  if(id==='industry')overview()
  if(id==='abyss'){
@@ -175,7 +189,7 @@ function open(id){
   $('refine').onclick=()=>{matter-=30;bonus*=1.5;show();view.refresh();dialog.close()}
  }
  if(id==='settings'){
-  body.innerHTML='<p>Visual trial · Simulated resources reset on reload. Tap a district or swipe sideways to move the hologram. Swipe up for all facilities. Tap empty space to clear selection. Switch sites to compare construction. Upgrades stay with each site and share one resource pool.</p><div class="row"><span>Matter station</span><span id="status"></span></div><button class="solid" id="pause"></button><button class="solid" id="clean">Unobstructed view</button><button class="solid" id="resetSite">Restore current site to starting levels</button>'
+  body.innerHTML='<p>Visual trial · Simulated resources reset on reload. Build in sequence from the back of the ravine. Tap a district or swipe sideways to move the hologram. Swipe up for all facilities. Tap empty space to clear selection. Switch sites to compare construction. Upgrades stay with each site and share one resource pool.</p><div class="row"><span>Matter station</span><span id="status"></span></div><button class="solid" id="pause"></button><button class="solid" id="clean">Unobstructed view</button><button class="solid" id="resetSite">Restore current site to starting levels</button>'
   $('resetSite').onclick=()=>{levels=sites[site]=presets[site].slice();select(null);dialog.close()}
   const refresh=()=>{$('status').textContent=$('fps').textContent;$('pause').textContent=view.paused?'Resume motion':'Pause motion'}
   refresh()
@@ -187,7 +201,7 @@ function open(id){
 }
 function clean(){return document.querySelector('main').classList.contains('clean')}
 $('options').onclick=()=>clean()?document.querySelector('main').classList.remove('clean'):open('settings')
-$('summary').onclick=()=>!levels[0]&&current===null?select(0):open('industry')
+$('summary').onclick=()=>current===null&&frontier()!==undefined?select(frontier()):open('industry')
 for(const id of ['industry','abyss','research'])$(id).onclick=()=>open(id)
 $('close').onclick=()=>dialog.close()
 dialog.onclose=()=>{if(!dialog.open)sheet=''}

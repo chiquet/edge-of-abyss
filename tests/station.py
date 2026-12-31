@@ -19,6 +19,7 @@ with sync_playwright() as pw:
     def idle():
         assert p.is_hidden('#mark') and p.is_hidden('#actions')
         assert p.is_visible('#presets')
+    order=[0,8,1,2,3,4,5,6,7]
     idle()
     p.tap('[data-site="0"]')
     assert p.inner_text('#rate')=='+0/s'
@@ -38,16 +39,30 @@ with sync_playwright() as pw:
     assert 'Lv 1' in p.inner_text('#label')
     p.touchscreen.tap(30,300)
     idle()
+    p.tap('#industry')
+    assert p.locator('[data-select]').evaluate_all('els=>els.map(el=>+el.dataset.select)')==order
+    for pos,i in enumerate(order[1:],1):
+        for j in order[pos+1:]:
+            assert p.is_disabled(f'[data-select="{j}"]')
+            assert p.is_disabled(f'[data-buy="{j}"]')
+        assert p.is_enabled(f'[data-select="{i}"]')
+        assert 'Build' in p.text_content(f'[data-buy="{i}"]')
+        p.tap(f'[data-buy="{i}"]')
+        assert ' · 1' in p.text_content(f'[data-select="{i}"]')
+    p.tap('#close')
+    p.touchscreen.tap(30,300)
+    idle()
     p.tap('[data-site="2"]')
     p.tap('#next')
     def centers():
         return p.locator('.pin').evaluate_all('pins=>pins.map(pin=>{const r=pin.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})')
     pins=centers()
     assert len(pins)==9
+    assert 0 < pins[0][0]-pins[8][0] < 110 and abs(pins[0][1]-pins[8][1])<35
     for i in [*range(9),1]:
         p.touchscreen.tap(*pins[i])
         assert p.locator('.pin').nth(i).evaluate("el=>el.classList.contains('active')"),i
-        assert p.text_content('#tag').startswith(f'{i+1:02}  /')
+        assert p.text_content('#tag').startswith(f'{order.index(i)+1:02}  /')
         assert centers()==pins
     assert 'Magnetic intake' in p.inner_text('#label'),p.inner_text('#label')
     def hold(ms):
@@ -102,6 +117,8 @@ with sync_playwright() as pw:
     p.wait_for_selector('#loading',state='hidden')
     idle()
     p.tap('#next')
+    p.tap('#next')
+    assert 'Fusion reactor' in p.inner_text('#label')
     p.tap('#next')
     assert 'Magnetic intake' in p.inner_text('#label')
     assert not errors,errors

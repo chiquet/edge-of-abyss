@@ -3,13 +3,13 @@
 const districts=[
  [777,274,'M648 388L657 312 675 288 684 242 716 206 727 119 752 39 755 195 798 195 802 40 825 120 839 207 871 238 895 338 871 339 864 407 804 423 792 448 693 448 682 389Z'],
  [1137,256,'M989 330L990 212 1088 154 1097 205 1207 209 1215 168 1309 106 1317 174 1435 147 1426 195 1303 221 1205 320 1046 350Z'],
- [376,351,'M288 348A89 92 0 1 0 466 348A89 92 0 1 0 288 348Z'],
  [165,187,'M16 289L48 212 58 114 119 119 135 209 156 138 202 144 226 222 241 161 275 166 293 229 307 237 299 263 259 282 246 347 124 340 96 305Z'],
  [1408,375,'M1228 448L1259 311 1319 286 1331 237 1463 199 1519 229 1519 462 1480 473 1280 456Z'],
  [1098,497,'M977 572L999 450Q1017 423 1060 435L1083 453 1088 424Q1111 386 1162 412L1188 445 1171 513 1127 570 1117 622 1016 614Z'],
  [264,509,'M12 410L180 398 212 426 436 443 522 477 493 599 411 653 335 606 291 604 246 535 24 496Z'],
+ [324,820,'M72 780Q94 655 204 631L314 609 427 649 468 703 460 806 412 864 354 901 245 885 116 849Z'],
  [1337,732,'M1102 805L1150 532 1209 541 1233 469 1489 479 1525 541 1526 869 1410 920 1222 855 1202 797 1183 811Z'],
- [324,820,'M72 780Q94 655 204 631L314 609 427 649 468 703 460 806 412 864 354 901 245 885 116 849Z']
+ [376,351,'M288 348A89 92 0 1 0 466 348A89 92 0 1 0 288 348Z']
 ]
 export function works(model){
  const mark=document.getElementById('mark')
@@ -25,7 +25,7 @@ export function works(model){
  const rock=new Image(),metal=new Image()
  let previous=''
  // Anchor points for the superstructure and width of each service gantry.
- const roofs=[[728,221,100],[1075,224,136],[304,300,138],[70,160,142],[1342,269,135],[1056,459,97],[183,442,151],[1258,532,167],[204,669,154]]
+ const roofs=[[728,221,100],[1075,224,136],[70,160,142],[1342,269,135],[1056,459,97],[183,442,151],[204,669,154],[1258,532,167],[304,300,138]]
  function effect(kind,x,y,delay=0){
   const el=document.createElement('i')
   el.className=kind
@@ -97,18 +97,53 @@ export function works(model){
   }
   ctx.restore()
  }
- // Footings follow the two cliff faces. The siphon spans the gap.
- const piers=[
-  'M669 370L848 370 843 493 956 491 1008 479 1013 528 946 528 905 616 893 744 987 751 1013 807 957 838 821 834 777 872 620 880 580 853 527 843 528 764 626 755 631 616 583 548 518 540 510 498 695 495Z',
-  'M1007 298L1215 267 1209 339 1187 396 1202 530 1252 624 1167 663 1103 657 1023 691 991 670 980 543 1015 436Z',
-  'M294 356L455 353 462 442 525 502 534 648 469 686 399 655 350 662 251 606 265 520Z',
-  'M0 282L251 243 262 440 277 534 227 550 114 521 61 558 0 534Z',
-  'M1245 405L1536 397 1536 602 1415 635 1347 616 1242 655Z',
-  'M996 507L1164 508 1159 654 1207 702 1096 722 949 769Z',
-  'M0 443L489 482 512 661 426 695 357 676 243 729 0 698Z',
-  'M1173 643L1536 599 1536 1024 1014 1024 1062 893Z',
-  'M0 723L332 774 458 723 464 881 538 933 569 1024 0 1024Z'
- ]
+ // Each cut includes the wall, abutments and bridges behind its machinery.
+ // Paint in build order so the nearer cut can conceal the previous foundation.
+ const layers=[
+  'M645 330L661 269 684 215 711 174 728 113 753 32 759 96 779 78 796 102 802 35 824 110 844 186 874 223 900 305 900 371 857 374 850 455 835 465 827 561 849 682 821 709 791 702 745 734 663 713 645 637 630 478 655 450Z',
+  'M851 280L963 280 983 207 1095 145 1104 197 1207 210 1213 159 1315 98 1324 176 1536 73 1536 189 1395 225 1269 306 1200 326 1112 367 1102 493 1065 512 1057 657 1037 682 946 702 858 691 820 657 823 375Z',
+  'M0 0H307L340 197 420 228 485 223 515 261 493 280 296 276 295 425 320 477 275 553 240 590 133 564 0 601Z',
+  'M1010 351L1190 311 1301 210 1536 118 1536 566 1451 588 1401 573 1309 583 1173 567 1094 606 1030 528Z',
+  'M539 518L625 488 629 454 852 454 879 483 883 449 944 431 983 340 1197 332 1223 519 1162 549 1149 733 1069 798 910 824 751 812 540 735Z',
+  'M0 371L289 379 323 437 481 437 503 390 544 403 546 454 599 463 628 520 614 764 465 749 340 628 176 620 0 687Z',
+  'M0 508L209 528 330 607 442 628 530 714 885 722 1070 737 1110 1024H0Z',
+  'M985 735L1058 709 1096 563 1155 462 1190 450 1536 458V1024H1010Z',
+  'M242 383L245 245 455 238 493 257 517 253 531 274 694 266 701 448 661 477 655 682 602 727 516 714 472 687 380 685 292 632 278 473 237 448Z'
+ ].map(d=>new Path2D(d))
+ function reactor(){
+  // Recess the illuminated fusion core inside the turbine beside the siphon.
+  ctx.save()
+  ctx.beginPath()
+  ctx.ellipse(385,355,42,45,0,0,2*Math.PI)
+  ctx.clip()
+  ctx.drawImage(metal,250,745,164,173,341,310,90,93)
+  ctx.restore()
+  const halo=ctx.createRadialGradient(385,355,4,385,355,100)
+  halo.addColorStop(0,'#b1fffb')
+  halo.addColorStop(.38,'#00dffc66')
+  halo.addColorStop(1,'#00aeca00')
+  ctx.fillStyle=halo
+  ctx.fillRect(285,255,200,200)
+  effect('steam vent',421,398,1)
+ }
+ // The source is a finished station. Expose retaining walls at the
+ // construction edge until the nearer platforms and tanks cover them.
+ function abutment(d){
+  ctx.save()
+  const path=new Path2D(d)
+  ctx.clip(path)
+  ctx.fillStyle='#19191b'
+  ctx.fill(path)
+  for(let x=0;x<1536;x+=166){
+   ctx.drawImage(metal,885+(x/166%3)*30,495,132,218,x,365,167,375)
+  }
+  const shade=ctx.createLinearGradient(0,369,0,701)
+  shade.addColorStop(0,'#15121444')
+  shade.addColorStop(1,'#0e0a09be')
+  ctx.fillStyle=shade
+  ctx.fill(path)
+  ctx.restore()
+ }
  function compose(){
   const ranks=model.levels.map((n,i)=>n?model.stage(i):-1)
   const key=ranks.join()
@@ -116,36 +151,32 @@ export function works(model){
   previous=key
   life.replaceChildren()
   if(!ctx)return
-  const full=ranks.every(n=>n>=0)
-  ctx.drawImage(full?metal:rock,0,0)
-  if(!full){
-   // Each independent silhouette sits on a pier sunk into the ravine.
-   for(const i of [0,3,1,2,4,5,6,7,8]){
-    if(ranks[i]<0)continue
-    ctx.save()
-    const foundation=new Path2D(piers[i])
-    ctx.clip(foundation)
-    ctx.drawImage(metal,0,0)
-    ctx.restore()
-    ctx.save()
-    ctx.clip(paths[i])
-    ctx.drawImage(metal,0,0)
-    ctx.restore()
+  ctx.drawImage(rock,0,0)
+  for(const i of model.order){
+   if(ranks[i]<0)break
+   ctx.save()
+   ctx.clip(layers[i])
+   ctx.drawImage(metal,0,0)
+   if(i===0)abutment('M620 459H868V750H620Z')
+   if(i===8)abutment('M202 380L285 380 324 435 481 438 492 396 550 407 549 468 626 482 633 741 207 741Z')
+   if(i===1||i===3)abutment('M946 372L1198 366 1210 446 1536 465V718H946Z')
+   if(i===2)abutment('M0 375H310V605H0Z')
+   // The nearest rock ledges hide the footings until their sites are developed.
+   if(i===0||i===1||i===2||i===3||i===8){
+    ctx.clip(new Path2D('M0 480L96 478 163 503 231 494 299 550 351 551 365 589 437 600 456 636 534 631 581 670 653 678 693 649 773 668 802 683 877 676 924 637 1030 609 1103 599 1168 539 1241 535 1277 512 1354 547 1442 532 1536 494V1024H0Z'))
+    ctx.drawImage(rock,0,0)
    }
-  }
-  ranks.forEach((rank,i)=>{
-   if(rank<0)return
+   ctx.restore()
+   if(i===8)reactor()
    const [x,y]=roofs[i]
    effect('beacon',x,y,i*.61)
-   if(rank>0)gantry(i,rank)
-  })
-  if(ranks[3]>=0)for(const x of [86,173,255])effect('steam',x,110+x*.19,x/47)
-  if(ranks[8]>=0)effect('steam vent',364,853,2)
-  if(ranks[0]>=0){
-   effect('shuttle',0,122)
-   if(ranks[1]>=0)effect('shuttle distant',0,58)
-   if(full)effect('tram',0,557)
+   if(ranks[i]>0)gantry(i,ranks[i])
   }
+  if(ranks[2]>=0)for(const x of [86,173,255])effect('steam',x,110+x*.19,x/47)
+  if(ranks[6]>=0)effect('steam vent',364,853,2)
+  if(ranks[0]>=0)effect('shuttle',0,122)
+  if(ranks[8]>=0)effect('shuttle distant',0,58)
+  if(ranks[5]>=0)effect('tram',0,557)
   view.upload?.()
  }
 
@@ -170,7 +201,7 @@ export function works(model){
   const p=position(i)
   pins.forEach((pin,j)=>pin.classList.toggle('active',j===i))
   outline.setAttribute('d',districts[i][2])
-  tag.textContent='0'+(i+1)+'  /  '+model.name+'  ·  '+model.level
+  tag.textContent='0'+(model.order.indexOf(i)+1)+'  /  '+model.name+'  ·  '+model.level
   const rect=tag.getBoundingClientRect(),right=p.x<=width*.51
   const tx=right?width-rect.width-13:13
   const sy=p.y-height+depth,ty=-rect.height-9
@@ -202,8 +233,8 @@ export function works(model){
   hit(x,y){
    if(!width)return
    const dx=x/width*1536,dy=(y-height+depth)/depth*1024
-   const index=paths.findIndex((path,i)=>model.levels[i]&&ctx?.isPointInPath(path,dx,dy))
-   if(index!==-1)return model.select(index)
+   const index=model.order.findLast(i=>model.levels[i]&&ctx?.isPointInPath(paths[i],dx,dy))
+   if(index!==undefined)return model.select(index)
    if(!ctx){
     const pin=pins.findIndex((_,j)=>model.levels[j]&&Math.hypot(x-position(j).x,y-position(j).y)<16)
     if(pin>=0)return model.select(pin)

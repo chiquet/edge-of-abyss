@@ -2,6 +2,11 @@
 
 This is a retrospective summary from the conversation, not an independently audited release log.
 
+## Visual Lab 1.4 · Sequential construction
+- Moved the fusion reactor next to the siphon and made it the second unlock. The outpost now contains this pair.
+- Matched the survey control, navigation, Industry panel, picking and drawing to a single construction order.
+- Added temporary retaining walls and overlapping construction layers. Tested all nine unlocks and locked controls.
+
 ## Visual Lab 1.3 · Construction study
 - Added a neutral opening view and tap-away deselection. Removed nearest-building selection outside the traced outlines.
 - Added a bare surface, a small outpost and a developed complex, with per-site levels, reset and milestone structures.

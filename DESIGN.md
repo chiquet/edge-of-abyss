@@ -2,6 +2,12 @@
 
 This document distills the project discussion through prototype v0.5 (December 29, 2026). It is a handoff, not a verbatim transcript. User-approved design direction takes precedence over provisional prototype parameters and assistant suggestions.
 
+## Visual Lab 1.4 · Sequential construction
+
+Construction proceeds from the back of the ravine toward the viewer. The kinetic siphon comes first and the fusion reactor sits to its left. The remaining sites are the magnetic intake, mass separator, plasma refinery, molecular forge, compression plant, atomic assembler and singularity press, in that order. In this preview the first level opens the next site. The reactor retains its support role and the eight producers keep their rates.
+
+Tap the next site in the footer to survey it, then build. The Industry panel shows prerequisites. The outpost preset isolates the first pair. The renderer places walls, machinery and upgrades in sequence so that foreground construction covers earlier foundations. Picking checks the frontmost built silhouette first.
+
 ## Visual Lab 1.3 · Building the Matter station
 
 Start without a selection. Tapping a built silhouette shows the hologram. Tapping outside clears it, including over the black hole. Tapping the black hole again opens the launch preview. Swipes and the Industry list also reach empty sites. With no selection the footer switches between three independent sets of levels. All three share the lab's simulated balance and research. Settings can restore the current layout to its starting levels.
