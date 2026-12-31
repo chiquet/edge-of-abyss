@@ -58,7 +58,9 @@ export function works(model){
   mark.dataset.tiers=key
   const count=model.levels.filter(Boolean).length
   // Construction plates 1, 2 and 4 share the original canyon geometry.
-  ctx.drawImage(images[count===8?4:Math.min(3,count)],0,0)
+  // Plate 3 includes the separator. Until step four, reveal only its right bank.
+  const base=count===8?4:count>=4?3:Math.min(count,2)
+  ctx.drawImage(images[base],0,0)
   if(count===3)paint(3,new Path2D('M697 532H1536V1024H698Z'))
   if(count>4&&count<8){
    for(const i of model.order.slice(4,count))paint(4,regions[i])

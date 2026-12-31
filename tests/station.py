@@ -118,6 +118,27 @@ with sync_playwright() as pw:
     p.goto(url)
     p.wait_for_selector('#loading',state='hidden')
     idle()
+    # The fallback exposes the same station canvas that WebGL uses as a texture.
+    def banks():
+        return p.locator('canvas + canvas').evaluate('''canvas => {
+            const ctx=canvas.getContext('2d')
+            return [200,950].map(x=>ctx.getImageData(x,680,80,80).data.join())
+        }''')
+    p.tap('[data-site="0"]')
+    for step in range(1,5):
+        p.tap('#summary')
+        p.tap('#single')
+        p.touchscreen.tap(50,200)
+        idle()
+        if step==2:
+            left,right=banks()
+        if step==3:
+            bare,installed=banks()
+            assert bare==left and installed!=right, 'Intake must change only the right bank'
+        if step==4:
+            separator,intake=banks()
+            assert separator!=bare and intake==installed, 'Separator must change only the left bank'
+    p.tap('[data-site="2"]')
     p.tap('#next')
     p.tap('#next')
     assert 'Fusion reactor' in p.inner_text('#label')

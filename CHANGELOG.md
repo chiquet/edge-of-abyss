@@ -3,6 +3,7 @@
 This is a retrospective summary from the conversation, not an independently audited release log.
 
 ## Visual Lab 1.6 · Matter station
+- Fixed the mass separator appearing alongside the magnetic intake. Added a regression test for each bank of the canyon.
 - Rebuilt the canyon with eight selectable facilities including the reactor. Added independent visual upgrades at levels 25 and 100.
 - Linked siphon branching to production and aligned the stream with the collector aperture.
 - Added a milestone comparison view. Open `visual/station/` for the full complex or append `#zero`, `#outpost` or `#tiers` to start from bare rock, the first two facilities or the comparison view.
